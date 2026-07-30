@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intune Coach — Understand Microsoft Intune, Simply</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#2a313c;
+    --text:#e6edf3; --sub:#9aa7b5; --accent:#4f9cff;
+    --d1:#4f9cff; --d2:#39c07a; --d3:#e5484d; --d4:#a86cf0; --d5:#f0a63c;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);}
+  a{color:var(--accent);}
+  header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:20;}
+  header h1{font-size:18px;margin:0;}
+  header h1 span{color:var(--accent);}
+  nav{display:flex;gap:8px;flex-wrap:wrap;}
+  nav button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;}
+  nav button.active{background:var(--accent);border-color:var(--accent);color:#04101f;font-weight:600;}
+  main{max-width:1100px;margin:0 auto;padding:24px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;}
+  .grid{display:grid;gap:16px;}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+  .domain-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px 16px;border-radius:10px;margin-bottom:8px;}
+  .domain-badge{font-size:11px;padding:3px 8px;border-radius:100px;background:rgba(255,255,255,0.1);font-weight:600;}
+  .lesson-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;margin:4px 0;background:var(--panel2);cursor:pointer;border:1px solid transparent;}
+  .lesson-row:hover{border-color:var(--border);}
+  .lesson-row.done{opacity:0.65;}
+  .check{width:18px;height:18px;border-radius:5px;border:2px solid var(--sub);display:inline-flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0;}
+  .check.on{background:var(--d2);border-color:var(--d2);color:#04101f;font-weight:700;}
+  .progress-bar{height:8px;border-radius:6px;background:var(--panel2);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:6px;background:var(--accent);}
+  h2{margin-top:0;}
+  h3{color:var(--sub);text-transform:uppercase;font-size:12px;letter-spacing:0.06em;margin:18px 0 8px;}
+  p{line-height:1.65;color:#dbe3ea;}
+  .sub{color:var(--sub);font-size:13px;}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 16px;}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:820px;width:100%;padding:26px;}
+  .modal .close{float:right;background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--border);padding:3px 10px;border-radius:100px;font-size:12px;margin:2px 4px 2px 0;}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--panel2);}
+  .term-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);}
+  .term-name{color:var(--accent);font-weight:600;min-width:170px;}
+  .steps li{margin-bottom:6px;line-height:1.55;}
+  .trap{background:#2a1414;border-left:3px solid var(--d3);padding:10px 12px;margin:8px 0;border-radius:6px;font-size:14px;}
+  .btn{background:var(--accent);color:#04101f;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;}
+  .btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border);}
+  .btn.danger{background:var(--d3);color:#fff;}
+  input[type=text], textarea{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-family:inherit;font-size:14px;}
+  textarea{min-height:70px;}
+  .rating{display:flex;gap:8px;margin-top:8px;}
+  .rating button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;}
+  .rating button.shaky{border-color:var(--d3);}
+  .rating button.ok{border-color:var(--d5);}
+  .rating button.confident{border-color:var(--d2);}
+  .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;margin:6px 0;cursor:pointer;font-size:14px;}
+  .opt.correct{border-color:var(--d2);background:rgba(57,192,122,0.15);}
+  .opt.wrong{border-color:var(--d3);background:rgba(229,72,77,0.15);}
+  mark{background:rgba(79,156,255,0.35);color:inherit;border-radius:3px;padding:0 2px;}
+  .flash{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:40px 24px;text-align:center;min-height:180px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;}
+  footer{text-align:center;padding:30px;color:var(--sub);font-size:12px;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Intune <span>Coach</span></h1>
+  <nav id="topnav"></nav>
+</header>
+<main id="app"></main>
+<footer>Built for MD-102 (five-domain outline, effective July 24, 2026) — a study companion, not an official Microsoft product. Verify against learn.microsoft.com before your exam date.</footer>
+
+<script>
+/* ============================= DATA ============================= */
+
+const EXAM_META = {
+  name: "Exam MD-102: Endpoint Administrator",
+  credential: "Microsoft 365 Certified: Endpoint Administrator Associate",
+  passScore: "700 / 1000 (scaled)",
+  items: "~40–60 items — multiple choice, multi-select, drag-and-drop, case studies, performance-based labs",
+  time: "100 minutes exam time (~120 min total seat time)",
+  fee: "$165 USD (varies by country)",
+  outline: "Five-domain outline, effective for exams taken on or after July 24, 2026",
+  retake: "24h wait after fail #1, 14 days for attempts 2–5, max 5 attempts / 12 months"
+};
+
+const CURRICULUM = [
+  { id:'d1', name:'Prepare Infrastructure for Devices', code:'Devices → Enrollment', color:'var(--d1)', weight:'20–25% of exam',
+    lessons:[
+      { id:'d1-l1', name:'Entra ID device identity: joined, registered, hybrid joined', done:false,
+        detail:{
+          simple:`Before Intune can manage a device, that device needs an identity in Microsoft Entra ID (the identity service formerly called Azure AD). Think of Entra ID as the company directory that says "this device belongs to us." There are three ways a device can be known to Entra ID, and the exam expects you to tell them apart instantly.\n\n"Entra joined" (sometimes written "Azure AD joined") means the device's *only* identity is in the cloud — no on-premises Active Directory involved at all. This is the default and recommended state for a modern company laptop set up through Autopilot: the employee signs in with their normal work account and the device is fully cloud-managed from day one.\n\n"Entra registered" is much lighter — it's for personal (BYOD) devices. The device isn't owned or fully controlled by the company; it's just "known" so the person can access company email or apps under some conditions, typically through app protection rather than full device management.\n\n"Hybrid Entra joined" is for companies that still run an on-premises Active Directory domain. The device is joined to the local AD domain *and* also synced up to Entra ID (via a background sync tool called Entra Connect Sync), so it can be managed by both traditional Group Policy and Intune at the same time. This is common in organizations mid-way through a cloud migration.`,
+          analogy:"Entra joined is like a company-issued ID badge for a fully remote employee — created entirely by HQ. Entra registered is like a visitor badge for someone bringing their own laptop. Hybrid joined is like an employee who still has an old physical office badge but HQ has also given them a matching cloud badge during the transition.",
+          terms:[
+            ["Microsoft Entra ID","Microsoft's cloud identity and access service (the current name for what used to be called Azure Active Directory)."],
+            ["Entra joined","A device whose only identity lives in the cloud — no on-premises AD involved."],
+            ["Entra registered","A lightweight, personal-device registration used mainly for BYOD access scenarios."],
+            ["Hybrid Entra joined","A device joined to on-premises AD and also synced to Entra ID, manageable by both GPO and Intune."],
+            ["Entra Connect Sync","The background tool that syncs on-prem AD accounts/devices up to Entra ID for hybrid scenarios."],
+            ["dsregcmd /status","The Windows command-line tool used to check what join state a device is actually in — the first thing to run when troubleshooting."]
+          ],
+          howTo:[
+            "On a Windows PC, open Settings → Accounts → Access work or school to see the current connection.",
+            "To check the technical join state precisely, open Command Prompt and run: dsregcmd /status — look at the AzureAdJoined, DomainJoined, and EnterpriseJoined fields (Yes/No each).",
+            "In the Entra admin center, go to Identity → Devices → All devices to see every registered/joined device company-wide, with a Join Type column.",
+            "To force a device to re-check its join state after a fix, run: dsregcmd /leave then restart, then sign in again to re-trigger auto-registration."
+          ],
+          advanced:`The exam tests this distinction with scenario wording, not definitions: a case study describing "a company migrating away from on-premises AD entirely, new laptops provisioned through Autopilot" is describing Entra join. A case study mentioning "existing domain-joined desktops that need Intune management added without breaking Group Policy" is describing hybrid join. A case study about "employees accessing Outlook on their personal iPhone" is registered.\n\nAutopilot-provisioned devices are Entra joined by default in the modern deployment model; hybrid Entra join via Autopilot requires an on-premises Entra Connect–synced AD domain and additional network requirements (line of sight to a domain controller during OOBE), which is a common exam trap — the exam likes to test whether you know hybrid Autopilot needs that domain controller reachability.`,
+          examTrap:"1) Confusing 'registered' with 'joined' — registered devices are NOT full company-managed devices, don't assume they get the same compliance/Conditional Access treatment.\n2) Assuming hybrid join is the default for new deployments — it isn't; Entra join is now Microsoft's recommended default, hybrid is a migration/transition state.\n3) Forgetting hybrid Autopilot needs network line-of-sight to a domain controller during setup — a device with no VPN/on-site connection will fail hybrid Autopilot.\n4) Mixing up dsregcmd fields — AzureAdJoined=Yes + DomainJoined=Yes together means hybrid, not two separate devices.\n5) Assuming Entra registered devices show up the same way in Intune's compliance reports as fully enrolled devices — registration alone doesn't equal enrollment."
+        }},
+      { id:'d1-l2', name:'Enrolling devices into Intune (Windows, iOS, Android, macOS)', done:false,
+        detail:{
+          simple:`"Enrollment" is the actual act of connecting a device to Intune so Intune can push policies, apps, and settings to it. Every platform has its own enrollment path, and as a PM this is the single most useful mental model to have: enrollment is the front door, and everything else in Intune (policies, apps, compliance) only applies to devices that walked through that door.\n\nFor Windows, the two most common paths are Windows Autopilot (automatic, zero-touch enrollment tied to the device's hardware identity — covered in depth in Domain 2) and manual enrollment through the Company Portal app or Settings.\n\nFor Apple devices, companies typically use Apple Business Manager (ABM) — a free Apple portal where a company can buy devices in bulk and have them automatically supervised and enrolled into Intune the moment an employee unboxes them, no IT visit required.\n\nFor Android, Google's "Android Enterprise" program offers several enrollment flavors depending on who owns the device and how much control the company needs: fully managed (company-owned, IT controls everything), dedicated (company-owned kiosk-style single-purpose devices), and work profile (personal device, but with a separate, IT-managed "work" partition — the app icons literally have a small briefcase badge).`,
+          analogy:"Enrollment is like giving a new employee their office keycard — until they have it, none of the building's access rules (compliance, apps, policies) apply to them, because the building doesn't recognize them yet.",
+          terms:[
+            ["Apple Business Manager (ABM)","Apple's free portal for bulk device purchase and automatic supervised enrollment into an MDM like Intune."],
+            ["Android Enterprise","Google's modern management framework for Android devices, replacing older device-admin methods."],
+            ["Fully managed","Android Enterprise mode for company-owned devices — IT controls the whole device."],
+            ["Work profile","Android Enterprise mode for personal (BYOD) devices — creates a separate managed partition, doesn't touch personal apps/data."],
+            ["Corporate-owned dedicated device","A locked-down, single-purpose Android device, e.g. a warehouse scanner or kiosk."],
+            ["Samsung Knox","Samsung's additional device-management layer some Android Enterprise deployments integrate with for extra hardware-level controls."]
+          ],
+          howTo:[
+            "For a new Apple device: register its serial number in Apple Business Manager, assign it to your organization's Intune MDM server, and it will auto-enroll on first power-on.",
+            "For Android, in the Intune admin center go to Devices → Enrollment → Android → Android Enterprise, and connect a corporate Google account to enable managed Google Play.",
+            "For a personal Android phone, the employee installs the Intune Company Portal app, signs in, and chooses 'work profile' enrollment — their personal apps stay untouched.",
+            "For Windows without Autopilot, the employee opens Settings → Accounts → Access work or school → Connect, and enters their work email."
+          ],
+          advanced:`Enrollment restrictions are a device-platform-level gate that runs *before* any policy is applied: you can block personal Android devices from enrolling at all, or set device limits per user (e.g. max 3 devices). These restriction policies live under Devices → Enrollment → Enrollment restrictions and are evaluated in priority order, similar to how Conditional Access policies stack.\n\nApple Business Manager devices are marked "supervised," which unlocks extra restrictions unavailable on unsupervised iPhones (e.g. blocking the whole App Store, forcing single-app kiosk mode). This supervised-vs-not distinction is a frequent case-study detail: a scenario asking for kiosk-mode restrictions on iPads implies ABM enrollment is required.`,
+          examTrap:"1) Assuming work profile and fully managed are interchangeable — work profile is for BYOD (personal ownership stays with the employee), fully managed is for company-owned devices only.\n2) Forgetting ABM enrollment requires the device to be purchased through Apple or a participating reseller — a personal iPhone can never become 'supervised' via ABM after the fact.\n3) Missing that enrollment restrictions apply BEFORE compliance/configuration policies — a blocked platform never reaches the policy stage at all.\n4) Assuming Android device-admin (the legacy method) is still fully supported — Google deprecated it for work use; Android Enterprise is the modern, tested path.\n5) Overlooking device limit restrictions — a case study about 'user has too many enrolled devices and can't add a new one' is testing this setting, not a bug."
+        }},
+      { id:'d1-l3', name:'Compliance policies vs. Conditional Access', done:false,
+        detail:{
+          simple:`This is one of the most tested distinctions on the whole exam, and it trips people up because the two features work together so closely that it's tempting to think of them as one thing. They are not.\n\nA compliance policy in Intune is a checklist: is BitLocker on? Is the OS at least this version? Is the device jailbroken? Intune evaluates the device against this checklist and marks it "compliant" or "not compliant." That's it — a compliance policy on its own does not block or allow anything. It's a health check, a status label.\n\nConditional Access, which lives in Microsoft Entra ID (not Intune), is what actually makes decisions: "if this user is signing in from a device that Intune marked non-compliant, block the sign-in" or "require MFA unless the device is compliant." Conditional Access reads the compliance *status* as one signal among several (others include location, sign-in risk, and the specific app being accessed) and then grants, blocks, or challenges access.\n\nThe simplest way to remember it: compliance policies measure, Conditional Access decides.`,
+          analogy:"A compliance policy is like a smoke detector that just shows a green or red light. Conditional Access is the building's automatic door lock system that reads that red light — along with several other signals like who's badging in and from where — and decides whether to actually let someone through the door.",
+          terms:[
+            ["Compliance policy","An Intune rule set that evaluates a device's state (encryption, OS version, jailbreak status, etc.) and marks it compliant or not."],
+            ["Conditional Access","An Entra ID feature that grants, blocks, or challenges sign-in/access decisions using signals like device compliance, location, and risk."],
+            ["Grant control","The specific requirement Conditional Access enforces, e.g. 'require compliant device' or 'require MFA'."],
+            ["Report-only mode","A Conditional Access mode that logs what *would* happen without actually enforcing it — used for safe testing."],
+            ["Actions for noncompliance","The scheduled consequences Intune applies to a noncompliant device: notify, mark noncompliant after X days, retire, or remove company data."],
+            ["What-If tool","An Entra ID tool that simulates which Conditional Access policies would apply to a given sign-in scenario, without actually running it."]
+          ],
+          howTo:[
+            "Build a compliance policy: Intune admin center → Devices → Compliance policies → Create policy, pick platform, set rules like minimum OS version and BitLocker required.",
+            "Set the consequence schedule: under 'Actions for noncompliance,' add rules like 'send email at 0 days' then 'mark noncompliant at 3 days' then 'retire device at 30 days.'",
+            "Build the enforcement side separately: Entra admin center → Protection → Conditional Access → New policy → under Grant, tick 'Require device to be marked as compliant.'",
+            "Always pilot a new Conditional Access policy in Report-only mode first, check the sign-in logs for a few days, then switch it to On."
+          ],
+          advanced:`The exam frequently tests the exact wording difference between "Require Hybrid Entra joined device" and "Require compliant device" as separate, combinable grant controls — a Conditional Access policy can require both, either, or a device compliant OR hybrid-joined (an "or" combination is common for organizations transitioning between join types).\n\nActions for noncompliance run on a schedule measured in days from the moment noncompliance is first detected, not from policy creation — know that "mark noncompliant after 3 days" gives a 3-day grace window before the device formally flips status (which then feeds into Conditional Access).`,
+          examTrap:"1) The single most common exam trap: a question describes something being 'evaluated' or 'checked' (compliance) but the wrong-answer options offer Conditional Access settings, or vice versa — read for the verb, not just the noun.\n2) Assuming a compliance policy alone blocks access — it never does; only Conditional Access blocks.\n3) Forgetting Conditional Access lives in Entra ID admin center, not the Intune admin center — a case study directing you to 'Devices' in Intune is the wrong place to build CA.\n4) Missing that noncompliance actions run on a delay schedule, not instantly — assuming immediate lockout when the policy says '3 days.'\n5) Confusing Report-only mode with Disabled — Report-only still logs data for the What-If tool and reports, Disabled does nothing at all."
+        }}
+    ]},
+  { id:'d2', name:'Manage and Maintain Devices', code:'Devices → Provisioning', color:'var(--d2)', weight:'25–30% of exam',
+    lessons:[
+      { id:'d2-l1', name:'Windows Autopilot deployment scenarios', done:false,
+        detail:{
+          simple:`Windows Autopilot is Microsoft's "unbox and go" deployment model: instead of IT imaging a laptop before shipping it to an employee, the laptop ships straight from the manufacturer to the employee's home or desk. The first time it's powered on, it recognizes itself (via a hardware hash registered ahead of time) and automatically pulls down the company's setup experience — company branding, required apps, security policies — with the employee just signing in with their own work account.\n\nThere are four scenarios worth knowing cold, because case studies test "which mode fits this situation" constantly.\n\nUser-driven mode is the standard case: a normal employee laptop, the employee signs in themselves during setup, and that's the vast majority of real deployments.\n\nSelf-deploying mode is for devices with no single owner — shared kiosks, meeting-room displays, digital signage — so there's zero user interaction at all during setup; the device just deploys itself, but this requires the device to prove its identity via TPM 2.0 hardware attestation since there's no human logging in to vouch for it.\n\nPre-provisioning (also called "white glove") splits the work: IT (or the reseller) does the slow, heavy parts of setup in advance, then hands the device to the employee who only has to do the fast, personal part — sign in and wait a couple of minutes.\n\nAutopilot for existing devices takes an old, traditionally domain-joined machine that's already in the company's hands and converts it into an Entra-joined, Autopilot-style device via a re-imaging task sequence.`,
+          analogy:"User-driven is like getting a new company laptop shipped home and doing your own setup during onboarding. Self-deploying is like a hotel's shared lobby computer that configures itself with no guest ever 'logging in' to it. Pre-provisioning is like a car being detailed and fueled by the dealership before you just walk in and drive it away.",
+          terms:[
+            ["Autopilot deployment profile","The set of settings (join type, deployment mode, branding) applied to a group of devices during Autopilot setup."],
+            ["Enrollment Status Page (ESP)","The progress screen shown during Autopilot setup that blocks the user from reaching the desktop until required apps/policies finish installing."],
+            ["Hardware hash","A unique fingerprint of a device's hardware, uploaded to Autopilot so it recognizes that specific device on first boot."],
+            ["TPM 2.0 attestation","A hardware-based proof of device identity required for self-deploying mode, since there's no human sign-in to verify who the device belongs to."],
+            ["White glove (pre-provisioning)","A two-phase Autopilot mode where IT does the heavy setup first, then the end user finishes a short final step."],
+            ["Autopilot Reset","A way to wipe a device back to a clean, ready-for-the-next-person state without losing its Autopilot/Intune registration."]
+          ],
+          howTo:[
+            "Collect the hardware hash: run Get-WindowsAutopilotInfo (a PowerShell script) on the device, or have the OEM/reseller upload hashes in bulk on your behalf at time of purchase.",
+            "In the Intune admin center: Devices → Enrollment → Windows Autopilot deployment profiles → Create profile, choose Entra join type and deployment mode (user-driven / self-deploying / pre-provisioning).",
+            "Assign the profile to the correct Entra device group containing the uploaded hardware hashes.",
+            "Configure the Enrollment Status Page: set 'Show app and profile installation progress' and pick which apps must finish before the user can reach the desktop.",
+            "For pre-provisioning specifically: IT runs the white-glove process on-site or in a depot, then the employee only completes the final 'user-driven' sign-in step remotely."
+          ],
+          advanced:`Self-deploying mode explicitly requires TPM 2.0 with device attestation enabled — a case study describing a device that fails self-deploying setup with an attestation error is testing whether you know this hardware prerequisite, not a software bug. Self-deploying mode is also Entra-join only; it cannot be used for hybrid Entra join, because there's no user credential available during setup to authenticate against an on-prem domain.\n\nAutopilot for existing devices is the one scenario that still uses a traditional Configuration Manager (ConfigMgr) task sequence to wipe and re-provision a legacy domain-joined PC — it's the bridge scenario for organizations retiring old imaging processes.`,
+          examTrap:"1) Picking user-driven for a shared/kiosk scenario — no single user should 'own' a shared device, so self-deploying is correct there instead.\n2) Forgetting self-deploying needs TPM 2.0 attestation — a scenario mentioning older hardware without TPM 2.0 rules this mode out.\n3) Confusing pre-provisioning with user-driven — pre-provisioning explicitly involves TWO phases (IT then user); if the scenario only describes one phase, it's user-driven.\n4) Assuming hardware hash upload is the only way to register devices — OEM/reseller direct registration and Get-WindowsAutopilotInfo are both valid, know both paths exist.\n5) Missing that 'Autopilot for existing devices' is the only mode requiring ConfigMgr — the other three modes are pure cloud, no ConfigMgr needed."
+        }},
+      { id:'d2-l2', name:'Device configuration profiles: Settings Catalog vs. Templates', done:false,
+        detail:{
+          simple:`Once a device is enrolled, "configuration profiles" are how you actually push settings to it — things like requiring a screen lock PIN, disabling the camera, setting a default browser homepage, or configuring Wi-Fi. Intune gives you two different ways to build these profiles, and knowing when to reach for each one is a core PM-level skill even without touching the console yourself, because it's exactly the kind of decision your technical team will be making constantly.\n\nThe Settings Catalog is the modern, general-purpose approach: a single searchable list of essentially every configurable setting across Windows, so you build one profile and pick-and-choose whichever specific settings you need, mixed and matched freely. Microsoft's guidance, and the exam's expectation, is that Settings Catalog is the default, preferred choice for new profiles going forward.\n\nTemplates are pre-built, curated bundles for specific common jobs — for example, an "Endpoint protection" template groups together all the Windows Defender-related settings in one purpose-built form, or a "Device restrictions" template groups together lock-screen and hardware-restriction settings. Templates are still fully supported and sometimes faster for a well-known standard job, but they cover a fixed, curated subset of settings rather than the entire catalog.`,
+          analogy:"The Settings Catalog is like an à la carte menu where you can order any single dish from the entire kitchen's ingredient list. Templates are like a fixed combo meal — quick to order and reliably correct for a common craving, but you can't substitute an ingredient that isn't already on that particular combo.",
+          terms:[
+            ["Settings Catalog","A modern, comprehensive, searchable interface to build configuration profiles from the full list of individually available settings."],
+            ["Template (configuration profile)","A pre-built, curated group of related settings (e.g. Device restrictions, Endpoint protection) for a specific common purpose."],
+            ["Assignment filter","A rule (based on device property, OS version, manufacturer, etc.) that narrows exactly which assigned devices actually receive a profile."],
+            ["Custom OMA-URI","A way to push a raw, low-level Windows configuration setting that isn't yet exposed in either the Settings Catalog or a template — the 'escape hatch' option."],
+            ["Profile assignment","Which Entra groups (users or devices) a configuration profile is targeted to."],
+            ["Settings precedence / conflict","What happens when two profiles try to set the same setting differently — Intune has defined conflict-resolution rules rather than randomly picking one."]
+          ],
+          howTo:[
+            "Intune admin center → Devices → Configuration → Create → New policy → pick platform, then choose profile type: 'Settings catalog' or a named Template.",
+            "In Settings Catalog, click 'Add settings,' search by keyword (e.g. 'BitLocker'), tick the exact settings you need, and configure each value.",
+            "Assign the profile to a group, and optionally add an Assignment filter (e.g. only devices where 'OS edition' equals 'Windows 11 Pro').",
+            "Check rollout: open the profile → Device status / User status tabs to see per-device success, error, or conflict counts.",
+            "If a setting isn't available in either the catalog or a template, fall back to Custom profile → OMA-URI and enter the raw setting path/value manually."
+          ],
+          advanced:`When two assigned profiles conflict on the exact same setting for the same device, Intune reports a "conflict" status on the device rather than silently picking a winner — this is a common troubleshooting scenario the exam likes to present as "a device isn't getting the expected settings; what should you check first," and the correct first step is the device's Configuration profile Device status blade, not re-creating the profile.\n\nAssignment filters (based on device properties like OS version or manufacturer) are evaluated in addition to group assignment, not instead of it — a device must be in the assigned group AND match the filter to receive the profile.`,
+          examTrap:"1) Assuming Templates are 'deprecated' — they're still valid, just narrower in scope than Settings Catalog; don't eliminate a correct Template answer just because Settings Catalog exists.\n2) Forgetting Custom OMA-URI profiles exist for the rare setting not yet in either of the other two options — don't assume 'not in the catalog' means 'impossible.'\n3) Missing that assignment filters narrow, they never expand, an assignment — a device outside the assigned group is never reached no matter what the filter says.\n4) Assuming a settings conflict is always a group-assignment mistake — it can also be two different admins each creating overlapping profiles.\n5) Confusing 'Device restrictions template' scope with 'Settings Catalog' scope — the exam sometimes lists a specific obscure setting and asks which profile type it lives in; when in doubt in real life, Settings Catalog's search covers the widest range."
+        }},
+      { id:'d2-l3', name:'Windows 365 Cloud PC and Windows Autopatch', done:false,
+        detail:{
+          simple:`These are two separate Microsoft services that both plug into the Intune ecosystem but solve very different problems, and the exam expects you to keep them cleanly apart.\n\nWindows 365 gives each employee their own personal "Cloud PC" — a full Windows desktop that actually runs in Microsoft's cloud datacenters, streamed to whatever device the employee is using (laptop, tablet, thin client). It's licensed per-user, per-size (a specific vCPU/RAM/storage combination), and behaves like a dedicated computer that just happens to live in the cloud rather than on the desk — useful for contractors, seasonal staff, or anyone needing a consistent, secure desktop without shipping physical hardware.\n\nWindows Autopatch is completely different: it's a Microsoft-managed *update service* for devices you already have (physical or Cloud PC), designed to take the manual, error-prone job of scheduling Windows updates, driver updates, and Microsoft 365 Apps updates off your team's plate. You enroll a device into Autopatch, it gets automatically sorted into one of several rollout "rings" (Test, First, Fast, Broad), and Microsoft handles the update rollout pacing across those rings so problems get caught in the small Test ring before they ever reach the broad majority of the fleet.`,
+          analogy:"Windows 365 is like renting a fully furnished apartment in a building someone else maintains, that you can access from anywhere. Windows Autopatch is like hiring a maintenance company to handle the plumbing and electrical updates in a building you already own, in a carefully staged order so if something goes wrong, only a tiny test wing is affected first.",
+          terms:[
+            ["Windows 365 Cloud PC","A per-user, cloud-hosted Windows desktop streamed to any device, licensed by size (vCPU/RAM/storage)."],
+            ["Provisioning policy (Windows 365)","The Windows 365 setting that defines which image, network, and Entra join type new Cloud PCs are built with."],
+            ["Windows Autopatch","A Microsoft-managed service that automates Windows update, driver update, and Microsoft 365 Apps update rollout for enrolled devices."],
+            ["Update rings (Autopatch)","The staged rollout groups — Test, First, Fast, Broad — that Autopatch moves updates through progressively."],
+            ["Azure Virtual Desktop (AVD)","A related but distinct Microsoft service offering multi-session (shared) virtual desktops, as opposed to Windows 365's one-Cloud-PC-per-user model."],
+            ["Autopatch prerequisites","Devices must be Entra joined or hybrid joined, on a supported Windows edition, and under Intune's MDM authority to be eligible."]
+          ],
+          howTo:[
+            "Assign a Windows 365 license to a user, then in the Windows 365 admin portal (or via Intune) create a provisioning policy specifying image, network, and join type.",
+            "The user's Cloud PC then appears automatically in their Windows 365 app or browser at windows365.microsoft.com.",
+            "To enroll devices into Autopatch, go to the Windows Autopatch blade in the Intune admin center and confirm/adjust the automatic device-to-ring assignment.",
+            "Review Autopatch's built-in reporting for update compliance and any rings that are lagging or failing before they progress to Broad."
+          ],
+          advanced:`Windows Autopatch's prerequisites are a frequent case-study trap point: a device must be Entra joined or hybrid joined (not merely registered), on a supported Windows 10/11 edition, and already under Intune's MDM authority — a scenario describing devices managed purely by an on-premises tool with no Intune enrollment cannot simply "turn on" Autopatch until enrollment happens first.\n\nWindows 365 vs. Azure Virtual Desktop is a "when to choose which" question type: Windows 365 is per-user dedicated (predictable cost per person, simpler to manage, better for a fixed named employee), AVD is multi-session shared (more cost-efficient at scale for many concurrent but not-always-active users, more complex to configure via session host pools and FSLogix profile containers).`,
+          examTrap:"1) Confusing Windows 365 (a whole separate cloud desktop) with a regular Intune-managed physical laptop — they're managed similarly but the underlying hardware/hosting model is completely different.\n2) Forgetting Autopatch requires devices already be Entra/hybrid joined AND already under Intune MDM authority — it does not enroll devices into Intune itself.\n3) Picking Windows 365 when the scenario actually describes many concurrent, cost-sensitive shared sessions — that's AVD's use case, not Windows 365's.\n4) Assuming Autopatch update rings are configured entirely manually — Microsoft auto-assigns devices to rings by default, though admins can rebalance them.\n5) Mixing up Windows 365's provisioning policy with an Intune configuration profile — they configure different things (Cloud PC creation vs. post-enrollment settings)."
+        }},
+      { id:'d2-l4', name:'Remote actions, device query (KQL), and Intune Suite add-ons', done:false,
+        detail:{
+          simple:`Once devices are enrolled and configured, day-to-day operations require two more skill sets: taking direct action on a specific device when something goes wrong, and querying across the whole fleet to answer "how many devices are like X."\n\nRemote actions are one-click commands you run against an individual enrolled device straight from the Intune admin center — restart it, wipe it (factory reset, for a lost or offboarded device), retire it (remove only company data and management, leaving personal data intact — the BYOD-friendly wipe), sync it (force it to check in immediately rather than waiting for its normal check-in interval), or remotely lock it.\n\nDevice query using KQL (Kusto Query Language — the same query language used in Azure Monitor and Microsoft Sentinel) lets an admin ask a question across the entire device fleet at once, like "show me every device where BitLocker is not enabled" or "list devices that haven't checked in for 30 days," instead of clicking through devices one by one.\n\nThe Intune Suite is a bundle of premium add-on capabilities layered on top of standard Intune licensing: Endpoint Privilege Management (lets a standard, non-admin user temporarily elevate just one specific app to run with admin rights, without giving them full admin rights to the whole machine), Remote Help (a secure, built-in remote-assistance session for helpdesk support), Cloud PKI (issues digital certificates to devices without needing on-premises certificate infrastructure), Microsoft Tunnel (a VPN gateway for mobile app access to internal resources), and Advanced Analytics (deeper endpoint-analytics reporting).`,
+          analogy:"Remote actions are like a building manager's master keycard — walk up to any one door and act on it directly (lock it, reset it, let someone specific in). KQL device query is like asking the building's central sensor system a single question across every floor at once, instead of walking every hallway yourself.",
+          terms:[
+            ["Wipe (remote action)","A full factory reset of a device — removes everything, personal and corporate data alike."],
+            ["Retire (remote action)","Removes only company data, apps, and management from a device, leaving personal data intact — the standard BYOD offboarding action."],
+            ["KQL (Kusto Query Language)","The query language used across Intune device queries, Azure Monitor, and Microsoft Sentinel to search and filter large datasets."],
+            ["Endpoint Privilege Management (EPM)","An Intune Suite add-on letting a standard user temporarily elevate one specific app to admin rights without full local admin access."],
+            ["Remote Help","An Intune Suite add-on providing secure, built-in remote-assistance sessions for helpdesk support."],
+            ["Cloud PKI","An Intune Suite add-on that issues digital certificates to devices without needing on-premises PKI infrastructure."]
+          ],
+          howTo:[
+            "To remotely act on one device: Devices → All devices → select the device → choose the action (Restart, Wipe, Retire, Sync, Remote lock) from the toolbar.",
+            "To query across the fleet: Devices → Device query, write or paste a KQL query, and run it to get a table of matching devices.",
+            "To enable an Intune Suite add-on: it's licensed and toggled per-tenant, then features like EPM policies or Remote Help sessions appear as new options in their respective device/security blades.",
+            "For a lost corporate device: use Wipe. For an employee leaving who used their personal phone for work: use Retire, not Wipe."
+          ],
+          advanced:`The distinction between Wipe and Retire is one of the most practically important — and most tested — remote actions: Wipe is destructive to everything on the device (appropriate for a lost or stolen company-owned device), while Retire surgically removes only the managed/corporate layer (appropriate for BYOD offboarding, where the company has no right to erase someone's personal photos).\n\nKQL device queries in Intune are read-only reporting, not a way to push changes — a case study asking "how do I quickly identify a group of noncompliant devices to then act on" is testing device query as the *identification* step, with a separate remote action or policy as the actual *fix* step.`,
+          examTrap:"1) Choosing Wipe instead of Retire for a BYOD offboarding scenario — this destroys personal data unnecessarily and is a classic wrong-answer trap.\n2) Assuming KQL device query can directly change device settings — it's for querying/reporting only, not remediation.\n3) Forgetting Intune Suite add-ons are licensed separately from base Intune — a scenario mentioning EPM or Remote Help implies the Suite (or standalone add-on) license is already assumed present.\n4) Confusing Sync (forces immediate check-in) with Restart (reboots the OS) — they solve different problems; Sync is for 'my new policy hasn't applied yet,' Restart is for an OS-level fix.\n5) Assuming Remote Help is the same as a generic third-party remote desktop tool — it's specifically built into and licensed through Intune with its own permission model."
+        }}
+    ]},
+  { id:'d3', name:'Protect Devices', code:'Endpoint Security', color:'var(--d3)', weight:'15–20% of exam',
+    lessons:[
+      { id:'d3-l1', name:'BitLocker and disk encryption', done:false,
+        detail:{
+          simple:`BitLocker is Windows' built-in full-disk encryption: it scrambles everything on the hard drive so that if the physical laptop is lost or stolen, whoever has it physically cannot read the data off the drive without the correct recovery key, even by removing the disk and plugging it into another computer.\n\nIn a company managed by Intune, BitLocker is deployed silently and automatically through an Endpoint Security disk encryption policy — the employee doesn't have to do anything, and in most modern deployments doesn't even notice encryption happening in the background during their first sign-in.\n\nThe recovery key — a long numeric code needed if something goes wrong with normal sign-in (like a hardware change confusing the TPM) — is automatically and securely stored ("escrowed") up to the company's Entra ID, so IT (or, in supported self-service scenarios, the employee themselves) can retrieve it later without ever needing physical access to the machine.`,
+          analogy:"BitLocker is like a safe built into the laptop itself. Encryption is the lock, and Entra ID escrow is like a spare key held in a company safe deposit box — if you get locked out, someone can go get the spare key without needing your original one.",
+          terms:[
+            ["BitLocker","Windows' built-in full-disk encryption feature."],
+            ["Recovery key escrow","Automatically storing a device's BitLocker recovery key in Entra ID, so IT can retrieve it without physical device access."],
+            ["TPM (Trusted Platform Module)","A hardware security chip that stores encryption keys and verifies the device hasn't been tampered with at boot."],
+            ["Pre-boot authentication (PIN)","An extra PIN required before Windows even starts loading, adding a layer of protection beyond TPM-only."],
+            ["Self-service recovery key portal","A web portal where an employee can retrieve their own BitLocker recovery key without contacting the helpdesk."],
+            ["Silent encryption","Deploying BitLocker automatically via policy with no user prompts or interaction required."]
+          ],
+          howTo:[
+            "Intune admin center → Endpoint security → Disk encryption → Create policy → Windows 10/11 → BitLocker.",
+            "Configure encryption method/strength, and whether recovery keys should be stored to Entra ID (this should almost always be enabled).",
+            "Choose the authentication mode: TPM only (silent, most common) vs. TPM + startup PIN (extra security, but requires the user to type a PIN at every boot).",
+            "Assign the policy to the target device group; encryption then begins automatically in the background on the next check-in.",
+            "To retrieve a recovery key for a locked-out user: Entra admin center → Devices → find the device → BitLocker keys, or point the employee to the self-service recovery portal."
+          ],
+          advanced:`TPM-only mode is silent and requires nothing from the user, which is why it's the most common choice for a good user experience — but TPM + PIN adds meaningfully stronger protection against certain physical attacks, at the cost of the user needing to type a PIN every single boot; the exam expects you to weigh this user-experience-vs-security tradeoff when a scenario emphasizes high-security requirements (e.g. devices handling regulated data) vs. general-purpose fleets.`,
+          examTrap:"1) Assuming BitLocker deployment always requires user interaction — silent, TPM-only deployment via policy needs none.\n2) Forgetting recovery key escrow to Entra ID is a policy setting, not automatic by default — a misconfigured policy can leave a device encrypted with no recoverable key, a real (and testable) support disaster.\n3) Confusing TPM-only with TPM+PIN — a scenario demanding the highest security bar for a specific fleet, but no interactive login requirement mentioned, still likely wants a stronger control than plain TPM-only.\n4) Assuming BitLocker recovery requires physical access to the device — it doesn't; the whole point of Entra escrow is remote retrieval.\n5) Overlooking that BitLocker is a Windows-only concept on the exam — comparable device-level encryption exists on other platforms but isn't managed via this same BitLocker policy type."
+        }},
+      { id:'d3-l2', name:'Defender for Endpoint, ASR rules, and security baselines', done:false,
+        detail:{
+          simple:`Microsoft Defender for Endpoint (MDE) is Microsoft's enterprise-grade endpoint security product — antivirus, but also much more: it detects and investigates active attacks, tracks a device's overall "risk score," and can automatically respond to threats. Intune's job is to be the delivery and configuration mechanism that gets a device properly connected ("onboarded") to Defender for Endpoint and configured with the right protection settings.\n\nAttack Surface Reduction (ASR) rules are a specific, very testable Defender feature: pre-built rules that block common techniques attackers use, like "block Office applications from creating child processes" (stops a malicious macro from launching a hidden script) or "block credential stealing from the Windows local security authority subsystem" (stops a common password-theft technique). The recommended rollout pattern for any ASR rule is to deploy it in "audit mode" first — it just logs what *would* have been blocked, without actually blocking anything — so you can confirm it won't break a legitimate business process, before flipping it to "block mode" for real.\n\nSecurity baselines are Microsoft's own pre-built, expert-recommended bundles of security settings (a starting template, similar in spirit to a configuration profile template but focused entirely on security hardening) that you can apply as a strong, tested starting point rather than configuring hundreds of individual security settings from scratch.`,
+          analogy:"Defender for Endpoint is like a security guard with cameras watching for suspicious behavior across the whole building, not just checking IDs at the door. ASR rules are specific standing orders like 'never let anyone prop open the fire exit' — testable individually. A security baseline is like adopting an industry-standard security manual as your starting policy instead of writing every single rule from a blank page.",
+          terms:[
+            ["Microsoft Defender for Endpoint (MDE)","Microsoft's enterprise endpoint detection, protection, and response (EDR) product."],
+            ["Onboarding (to Defender)","Connecting a device to Defender for Endpoint so it starts reporting security telemetry and can be protected/investigated."],
+            ["Attack Surface Reduction (ASR) rules","Pre-built Defender rules that block specific common attacker techniques."],
+            ["Audit mode","An ASR/security-policy testing mode that only logs what would be blocked, without actually blocking it."],
+            ["Security baseline","A pre-built, Microsoft-recommended bundle of hardened security settings usable as a strong policy starting point."],
+            ["Device risk score","A Defender-calculated score reflecting how at-risk a specific device currently is, which can feed into Conditional Access decisions."]
+          ],
+          howTo:[
+            "Onboard devices: Intune admin center → Endpoint security → Endpoint detection and response → Create policy, or apply via the MDE onboarding security baseline.",
+            "Deploy ASR rules: Endpoint security → Attack surface reduction → Create policy, select rules, and initially set every rule's mode to Audit.",
+            "Review audit results in the Microsoft Defender portal (security.microsoft.com) for a few weeks to check for false-positive blocks on legitimate business apps.",
+            "Once confirmed safe, edit the same policy and switch the relevant rules from Audit to Block.",
+            "Apply a security baseline: Endpoint security → Security baselines → pick a baseline (e.g. Microsoft Defender for Endpoint baseline) → Create profile, review/customize the pre-filled settings, and assign."
+          ],
+          advanced:`ASR rules deployed straight to Block mode without an audit period is one of the most common real-world Intune support incidents (a legitimate macro-driven business workflow suddenly breaks company-wide) and the exam explicitly rewards the audit-first rollout pattern as best practice in ambiguous scenarios.\n\nA device's Defender risk score can be surfaced as a signal inside Conditional Access policies (via Microsoft Defender for Endpoint's integration with Entra ID), meaning a device flagged as high-risk by Defender can automatically trigger stricter or blocked access — this is a cross-domain connection point (Domain 3 protection feeding into Domain 1's Conditional Access) that case studies like to test together.`,
+          examTrap:"1) Deploying ASR rules straight to Block without an audit period first — always the safer, best-practice answer is audit-then-block, not block-immediately, for a rollout scenario.\n2) Confusing onboarding to Defender with simply installing antivirus — onboarding connects the device to the broader detection/response platform, it's not just 'turning on AV.'\n3) Assuming a security baseline can't be customized — it's a pre-filled starting point, not a fixed unchangeable bundle; admins typically adjust some settings.\n4) Forgetting Defender risk score can feed into Conditional Access — a scenario about blocking risky devices from signing in may be testing this integration, not a compliance policy alone.\n5) Mixing up ASR rules (block specific attack techniques) with compliance policies (check overall device health state) — they operate at different layers and are configured in different blades."
+        }},
+      { id:'d3-l3', name:'Update rings, Windows Autopatch/Hotpatch, and App Control for Business', done:false,
+        detail:{
+          simple:`Keeping Windows itself patched and hardened is its own protection layer, distinct from antivirus or encryption.\n\nUpdate rings are Intune policies that control how and when a group of devices receives Windows feature updates (the big yearly-ish version upgrades) and quality updates (the regular monthly security patches): how many days to defer each type, whether users can pause updates temporarily, and what "active hours" protect the device from forcing a reboot during the workday.\n\nHotpatch is a newer capability that installs certain security updates without requiring a full device restart at all — a meaningful improvement for reducing disruption on always-on or hard-to-reboot devices, though it currently applies to a specific subset of update types rather than every single patch.\n\nApp Control for Business (the modern evolution of what used to be called Windows Defender Application Control) is an allow-listing security feature: instead of trying to detect and block bad software after the fact (the antivirus approach), it flips the model entirely and only permits explicitly approved applications to run at all — everything not on the approved list is blocked by default, which is a much stronger but more operationally demanding security posture.`,
+          analogy:"Update rings are like staggering fire-drill schedules across office floors so a problem on the test floor gets caught before the whole building goes through it. Hotpatch is like fixing a leak without shutting off the whole building's water. App Control for Business is a strict guest list at the door — only pre-approved names get in, versus a bouncer trying to spot troublemakers after they're already inside.",
+          terms:[
+            ["Update ring","An Intune policy controlling deferral days, active hours, and pause behavior for Windows feature/quality updates on a group of devices."],
+            ["Feature update","The larger, version-upgrade type of Windows update (e.g. moving to a new annual Windows 11 release)."],
+            ["Quality update","The smaller, frequent (typically monthly) security-patch type of Windows update."],
+            ["Hotpatch","A capability that applies certain security updates without requiring a full device restart."],
+            ["Expedited update","A mechanism to rapidly push out an urgent, zero-day security fix outside the normal deferred schedule."],
+            ["App Control for Business","An allow-listing security feature that blocks any application not explicitly approved, rather than trying to detect bad software after the fact."]
+          ],
+          howTo:[
+            "Devices → Windows updates → Update rings → Create profile, set feature/quality update deferral days and active hours, then assign to a pilot group first, a broader group later.",
+            "For an urgent zero-day patch, use the Expedite quality updates feature to push it ahead of the normal deferral schedule.",
+            "Hotpatch is enabled through the relevant Windows update settings/policy for supported editions and update types.",
+            "App Control for Business policies are built and assigned via Endpoint security (or a dedicated App Control blade), listing approved publishers/apps in audit mode first, then switched to enforced."
+          ],
+          advanced:`The exam favors a staged-rollout mental model across all three of these features: update rings should have at least a small pilot ring before broad deployment, App Control for Business should run in audit mode before enforcement (mirroring the ASR pattern from the previous lesson), and Expedited updates exist specifically as the exception mechanism for skipping the normal careful staging when a genuine emergency (active zero-day exploitation) demands it.`,
+          examTrap:"1) Assuming Hotpatch replaces all quality updates and eliminates reboots entirely — it currently covers specific update types, not every possible patch.\n2) Confusing feature updates (version upgrades) with quality updates (routine security patches) when a scenario asks about deferral settings — they're configured as separate settings within the same update ring.\n3) Enforcing App Control for Business without an audit period — same trap pattern as ASR rules; always prefer audit-first in ambiguous scenarios.\n4) Assuming update rings alone protect against zero-day threats fast enough — a true active emergency calls for Expedited updates, not waiting out the normal ring schedule.\n5) Mixing up App Control for Business (allow-listing what can run) with Defender Antivirus (detecting known-bad signatures) — they are different protection philosophies, both valid but different exam topics."
+        }}
+    ]},
+  { id:'d4', name:'Manage and Secure Applications', code:'Apps', color:'var(--d4)', weight:'15–20% of exam',
+    lessons:[
+      { id:'d4-l1', name:'App types and Win32 app deployment (the detection-rule deep dive)', done:false,
+        detail:{
+          smallSkip:false,
+          simple:`Intune can deploy several different kinds of applications, and picking the right type for the right app matters. Win32 apps are the general-purpose format for traditional desktop software (almost anything with a normal .exe or .msi installer) — you package the installer into Intune's special .intunewin container format first. Line-of-business (LOB) apps are simpler formats like a plain .msi or .msix your company built or licensed directly. Microsoft 365 Apps is Word/Excel/Outlook/etc., deployed and configured as its own dedicated app type with its own update channel settings. Microsoft Store apps are deployed through Intune's integration with the modern Microsoft Store (built on the same underlying engine as WinGet, the Windows package manager).\n\nThe single most important — and most support-ticket-generating — concept in this whole domain is the detection rule for Win32 apps. After Intune installs an app on a device, it needs a reliable way to check "did this actually succeed, and is it still installed?" every single time the device checks in. A detection rule is exactly that check: it could be based on the installer's MSI product code, on a specific file existing (optionally at a specific version or date), on a specific registry key/value existing, or on a custom PowerShell script returning success. If the detection rule is wrong — too loose or too strict — Intune will either think an app is installed when it isn't, or keep re-attempting to install an app that's actually already there fine, generating endless support noise.`,
+          analogy:"A detection rule is like a receptionist checking a very specific ID badge feature to confirm someone's actually who they claim to be — check the wrong feature (or a feature that changes between versions) and you'll either wave through impostors or keep turning away the real employee.",
+          terms:[
+            ["Win32 app","The general-purpose Intune app type for traditional desktop software, packaged as a .intunewin file."],
+            [".intunewin","The special container format Win32 app installers must be packaged into, created with the IntuneWinAppUtil tool."],
+            ["Detection rule","The check Intune uses to confirm an app is actually installed — based on MSI code, file, registry, or a custom script."],
+            ["Requirement rule","A pre-install check (OS version, architecture, disk space) determining whether a device is even eligible to receive the app."],
+            ["Dependency (app)","A rule that another app must be installed first before this one can install."],
+            ["Supersedence","A rule that automatically uninstalls an older version of an app when deploying a newer version."]
+          ],
+          howTo:[
+            "Package the installer: download the free IntuneWinAppUtil tool, point it at the setup.exe/.msi, and it outputs a .intunewin file.",
+            "In the Intune admin center: Apps → Windows → Add → Win32 app → upload the .intunewin file.",
+            "Fill in install command and uninstall command exactly as they'd be typed at a command prompt, plus install behavior (system vs. user context) and whether a restart is required.",
+            "Set Requirements: minimum OS version, architecture (x64/x86/ARM64), and any disk space needed.",
+            "Set Detection rules: for an MSI-based installer, use the automatically-detected MSI product code; for anything else, pick file (with version/date if needed), registry, or a custom detection script.",
+            "Optionally configure Dependencies (must install X first) and Supersedence (auto-remove the older version when deploying this one)."
+          ],
+          advanced:`A detection rule based only on "file exists" without also checking version or date will falsely report an app as installed even after a failed partial install that happened to leave a stray file behind — the exam rewards choosing the tightest reliable detection method for the scenario (MSI product code when available is generally the most reliable single option, since it's tied directly to that specific installer).\n\nSupersedence and Dependencies solve different problems: Dependencies handle "app B needs app A already present" (a prerequisite relationship), while Supersedence handles "this new version should replace, and optionally uninstall, that old version" (a version-upgrade relationship) — a case study describing a scenario like ".NET runtime must be present before this app installs" is Dependencies; one describing "upgrade everyone from v1 to v2 and clean up the old version" is Supersedence.`,
+          examTrap:"1) The single highest-value exam trap in this whole domain: a wrong detection rule (usually 'file exists' with no version check) causes endless reinstall loops or false 'installed' reports — always favor the tightest available detection method in a scenario.\n2) Confusing Dependencies (prerequisite apps) with Supersedence (version replacement) — they solve different relationships between apps.\n3) Forgetting Requirements run BEFORE install and Detection runs AFTER install — a device failing a Requirement rule never even attempts installation at all.\n4) Assuming Microsoft Store for Business is still the modern store path — it's retired; the current path is the new Microsoft Store integration built on WinGet.\n5) Picking the wrong install context (system vs. user) — some apps require system-context install to work correctly for all users on a shared device, a detail case studies test explicitly."
+        }},
+      { id:'d4-l2', name:'App protection policies (MAM-WE) for BYOD', done:false,
+        detail:{
+          simple:`Mobile Application Management Without Enrollment (MAM-WE) solves a very specific, very common business problem: an employee wants to check work email or Teams on their personal phone, but the company has no right to fully manage that personal device — no MDM enrollment, no company control over the whole phone, no wipe rights over personal photos.\n\nApp protection policies let the company protect just the corporate data *inside* specific managed apps (Outlook, Teams, Office mobile apps, Edge) without touching anything else on the phone at all. Typical protections include blocking copy-paste of corporate data into an unmanaged personal app, requiring encryption of the app's data, requiring a separate PIN just to open the work-related app, and blocking screen capture.\n\nConditional Launch settings add extra automatic responses: for example, wiping just that app's corporate data after a set number of wrong PIN attempts, or blocking the app entirely if the phone's OS is below a minimum version.`,
+          analogy:"MAM-WE is like the company giving an employee a locked briefcase to carry work documents on their own personal bicycle — the company controls what happens to the briefcase's contents, but has no say over the bicycle itself.",
+          terms:[
+            ["MAM-WE (Mobile Application Management Without Enrollment)","Protecting corporate data inside specific managed apps on a personal device, without enrolling the whole device into MDM."],
+            ["App protection policy","The Intune policy defining data-protection rules (copy/paste blocking, PIN, encryption) for managed apps."],
+            ["Conditional Launch","An app protection setting defining automatic responses (wipe, block) triggered by conditions like failed PIN attempts or minimum OS version."],
+            ["Managed app","An app (like Outlook or Teams) that has app protection policies applied to it, whether or not the device itself is enrolled."],
+            ["Selective wipe (app-level)","Removing only the corporate data inside a managed app, leaving personal data and the rest of the phone untouched."],
+            ["App configuration policy","A related policy type that pre-configures settings inside a managed app (e.g. pre-filling the corporate email server address), separate from protection rules."]
+          ],
+          howTo:[
+            "Intune admin center → Apps → App protection policies → Create policy → pick platform (iOS/Android).",
+            "Select which managed apps the policy applies to (e.g. Outlook, Teams, Office).",
+            "Configure Data protection settings: allow/block cut-copy-paste to unmanaged apps, require app-level PIN, require encryption.",
+            "Configure Conditional Launch: e.g. 'wipe corporate data after 10 failed PIN attempts' or 'block access if device OS version is below X.'",
+            "Assign the policy to the relevant user group — no device enrollment step is needed for this to take effect on personal devices."
+          ],
+          advanced:`Because MAM-WE doesn't rely on device enrollment at all, the same corporate protections can be enforced through Conditional Access using "app protection policy required" (sometimes phrased as "require approved client app" or "require app protection policy") as a grant control — this lets Conditional Access block access to Exchange Online/SharePoint unless the connecting app is both an approved client AND has an app protection policy applied, entirely independent of whether the underlying device is Intune-enrolled.`,
+          examTrap:"1) The #1 trap: reaching for full device enrollment or a compliance policy when the scenario explicitly says 'personal device, no enrollment allowed' — that phrasing is the signal MAM-WE is the intended answer.\n2) Confusing app protection policy (data rules inside the app) with app configuration policy (pre-filling settings inside the app) — they're different policy types with different purposes.\n3) Assuming Conditional Access can't factor in app protection at all without enrollment — it can, via the 'require app protection policy' grant control, entirely separate from device compliance.\n4) Forgetting Conditional Launch triggers are separate from Data protection settings — Data protection stops actions in real time (like copy-paste), Conditional Launch reacts to conditions (like too many failed PINs) with a bigger consequence (wipe/block).\n5) Assuming a selective/app-level wipe touches anything outside the managed app — it deliberately does not touch personal data or other apps on the phone."
+        }},
+      { id:'d4-l3', name:'Microsoft 365 Apps deployment and app configuration policies', done:false,
+        detail:{
+          simple:`Microsoft 365 Apps (Word, Excel, PowerPoint, Outlook, and friends — the suite previously called Office 365 ProPlus) gets its own dedicated deployment path in Intune, separate from generic Win32 apps, because it has its own specific settings that matter to a business: which update channel to follow (Monthly Enterprise Channel for predictable monthly updates, or Current Channel for faster-but-less-predictable feature releases), which architecture (32-bit vs. 64-bit), which languages to install, and which individual apps within the suite to include or exclude.\n\nApp configuration policies are a separate, complementary tool: instead of controlling whether an app is installed or protected, they pre-fill specific settings *inside* an already-deployed app so the end user doesn't have to configure it themselves — for example, automatically populating a managed Outlook mobile app with the company's mail server address, or pre-configuring a VPN profile inside a specific managed app. App configuration policies can target either fully enrolled managed devices or unenrolled managed apps (working hand-in-hand with the MAM-WE concept from the previous lesson).`,
+          analogy:"Deploying Microsoft 365 Apps through Intune is like ordering a specific, standardized furniture set for every new office — same brand, same finish, same delivery schedule. App configuration policies are like pre-assembling that furniture with the company's preferred settings dialed in before it even arrives, so nobody has to adjust anything themselves.",
+          terms:[
+            ["Microsoft 365 Apps","The Word/Excel/PowerPoint/Outlook suite (formerly Office 365 ProPlus), deployed via its own dedicated Intune app type."],
+            ["Office Deployment Tool (ODT)","The configuration-file-based tool underlying Microsoft 365 Apps deployment, letting admins pick channel, apps, and languages."],
+            ["Monthly Enterprise Channel","An update channel for Microsoft 365 Apps offering predictable, once-a-month feature updates."],
+            ["Current Channel","An update channel for Microsoft 365 Apps offering faster, more frequent feature releases with less predictability."],
+            ["App configuration policy","A policy that pre-fills settings inside an already-deployed app, targeting either enrolled devices or unenrolled managed apps."],
+            ["Apps admin center","The dedicated Microsoft 365 Apps admin portal used alongside Intune for suite-wide deployment settings and health reporting."]
+          ],
+          howTo:[
+            "Intune admin center → Apps → Windows → Add → choose 'Microsoft 365 Apps for Windows 10 and later.'",
+            "Pick which specific apps to include (Word, Excel, Outlook, Teams, etc.), architecture, languages, and update channel.",
+            "Assign to the target device/user group as Required (auto-installs) or Available (shows in Company Portal for self-install).",
+            "Build an app configuration policy: Apps → App configuration policies → Create → target either managed devices or managed apps, and set the key-value pairs the app expects (e.g. mail server address)."
+          ],
+          advanced:`Monthly Enterprise Channel is Microsoft's recommended default for most business deployments precisely because of its predictability — a scenario emphasizing "consistent, once-monthly update cadence for a large stable fleet" is describing Monthly Enterprise Channel, while one emphasizing "always want the newest features immediately, smaller pilot group" points to Current Channel.`,
+          examTrap:"1) Confusing Microsoft 365 Apps' own deployment type with packaging Office as a generic Win32 app — the dedicated app type exists specifically because of Office's unique channel/language/architecture options.\n2) Mixing up app configuration policies (pre-filling in-app settings) with app protection policies (data-loss-prevention rules) — different purpose, different Intune blade.\n3) Assuming Current Channel is always the 'better' choice — for most large stable business fleets the exam favors Monthly Enterprise Channel's predictability.\n4) Forgetting app configuration policies can target unenrolled managed apps too, not just fully enrolled devices — relevant for BYOD app-config scenarios paired with MAM-WE.\n5) Assuming 'Required' vs. 'Available' assignment behave the same — Required auto-installs without user action, Available merely offers it as optional in Company Portal."
+        }}
+    ]},
+  { id:'d5', name:'Optimize Endpoint Operations', code:'Reports & Automation', color:'var(--d5)', weight:'10–15% of exam',
+    lessons:[
+      { id:'d5-l1', name:'Automating Intune with PowerShell, Microsoft Graph, and Security Copilot agents', done:false,
+        detail:{
+          simple:`Everything you can click through in the Intune admin center can also be done — and at scale, far more efficiently — through code, and this is the newest exam domain, added in the July 2026 restructure.\n\nMicrosoft Graph is the underlying API that the entire Intune admin center is actually built on top of; anything the web interface does, it's ultimately calling Graph behind the scenes. This means any repetitive admin task (bulk-updating 500 devices' names, exporting every compliance policy's settings, mass-assigning an app to a huge list of groups) can be automated by calling Graph directly, most commonly through PowerShell scripts that use the Microsoft Graph PowerShell SDK.\n\nSecurity Copilot is Microsoft's AI-assistant layer for security operations, and its agents are now integrated directly into Intune: rather than an admin manually digging through logs to investigate why a policy failed or why a device's health score dropped, a Security Copilot agent can proactively investigate the issue, summarize likely root causes in plain language, and suggest (or in some configurations, with approval, take) a recommended fix.\n\nFor a PM, the practical takeaway is less about writing the scripts yourself and more about recognizing when a recurring manual task your team is doing by hand is exactly the kind of thing that should be automated instead — and knowing what these tools are called so you can ask for it by name.`,
+          analogy:"Microsoft Graph is like the building's central control system that every light switch on every floor is secretly wired into — you can flip switches one at a time by hand (the admin center), or write one instruction that flips a thousand switches at once (a script calling Graph directly). Security Copilot agents are like an experienced building engineer who notices something's off before anyone reports it, and hands you a written diagnosis instead of you having to trace every wire yourself.",
+          terms:[
+            ["Microsoft Graph","The unified API that the Intune admin center (and most other Microsoft 365 admin tools) is built on top of, callable directly for automation."],
+            ["Microsoft Graph PowerShell SDK","The PowerShell module wrapping Microsoft Graph calls, commonly used to script Intune administration tasks."],
+            ["Security Copilot","Microsoft's AI assistant for security operations, now with agents integrated into Intune workflows."],
+            ["Security Copilot agent (in Intune)","An AI-driven assistant that can investigate issues, summarize root causes, and recommend or (with approval) apply fixes within Intune."],
+            ["Runbook / automation script","A saved, reusable script (often PowerShell) that performs a defined administrative task against Graph, run manually or on a schedule."]
+          ],
+          howTo:[
+            "Install the Microsoft Graph PowerShell SDK module, then authenticate with Connect-MgGraph using an account/app registration with the correct permission scopes.",
+            "Use Graph cmdlets (or raw Graph API calls) to read or update Intune objects at scale, e.g. bulk-updating device group assignments.",
+            "In the Intune admin center, look for Security Copilot agent prompts/suggestions surfaced alongside relevant device or policy health issues.",
+            "Review an agent's investigation summary and recommended action before approving it — treat it as expert-assisted triage, not a fully unsupervised auto-fix, unless explicitly configured that way."
+          ],
+          cli:"# Example: connect and list noncompliant devices via Graph PowerShell\nConnect-MgGraph -Scopes \"DeviceManagementManagedDevices.Read.All\"\nGet-MgDeviceManagementManagedDevice -Filter \"complianceState eq 'noncompliant'\"",
+          advanced:`This domain is the newest and least "settled" part of the current outline, added specifically in the July 24, 2026 restructure — expect the exam to test conceptual recognition (what is Graph, what is a Security Copilot agent, why would you automate vs. click) more than deep scripting syntax at this stage, though basic Graph PowerShell SDK connection patterns are fair game.`,
+          examTrap:"1) Assuming every Intune task must be automated via Graph — the exam still expects you to know when the admin center itself is the appropriate tool for a one-off task.\n2) Confusing Security Copilot's general security-operations scope with Intune-specific agents — the exam's Domain 5 focus is specifically on the Intune-integrated agent capabilities.\n3) Assuming Security Copilot agents always auto-apply fixes with no human review — most configurations surface a recommendation for approval rather than acting unsupervised.\n4) Forgetting Graph is the foundation the whole admin center sits on — a question about 'the API Intune is built on' is asking about Graph, not a separate automation-only system.\n5) Not recognizing this as the newest domain — older study material that only shows four domains has not caught up to this fifth one."
+        }},
+      { id:'d5-l2', name:'Endpoint Analytics, proactive remediations, and reporting', done:false,
+        detail:{
+          simple:`This lesson is about seeing the health of your whole fleet at a glance, and fixing common small problems before they turn into helpdesk tickets.\n\nEndpoint Analytics is a reporting feature that scores things like startup performance (how long devices actually take to boot and become usable), application reliability (which apps crash most often across the fleet), and overall device health — giving you fleet-wide trends instead of chasing individual complaints one at a time.\n\nProactive Remediations (now generally just called "Remediations") are a detect-then-fix scripting pattern: you write a small detection script that checks for a specific known problem (say, a registry setting that's drifted from the expected value, or a corrupted local cache folder), and a paired remediation script that fixes it if the detection script finds the problem. Intune runs this pair on a schedule across the whole fleet automatically — devices with the problem get silently fixed, devices without it are left untouched, and you get a report showing exactly how many devices needed the fix each run.\n\nBeyond these two named features, Intune also offers general reporting/workbooks (customizable dashboards, often built on the same underlying Graph data covered in the previous lesson) and tenant health/alert notifications that flag when something admin-relevant needs attention — expired certificates, licensing issues, or failed policy deployments, for example.`,
+          analogy:"Endpoint Analytics is like a fleet manager's dashboard showing which trucks in the whole fleet are slow to start each morning or breaking down most often, instead of waiting for each driver to individually complain. Remediations are like a standing maintenance crew that checks every truck for one specific known fault every morning and quietly fixes it before the driver even notices anything was wrong.",
+          terms:[
+            ["Endpoint Analytics","An Intune reporting feature scoring startup performance, application reliability, and overall device health across the fleet."],
+            ["Startup performance score","An Endpoint Analytics metric measuring how quickly devices boot and become usable."],
+            ["Remediation (formerly Proactive Remediation)","A paired detection-script + remediation-script automation that finds and silently fixes a known issue across the fleet on a schedule."],
+            ["Detection script","The first half of a Remediation — checks whether a specific problem exists on a device."],
+            ["Reporting workbook","A customizable Intune/Graph-based dashboard for tracking specific operational metrics over time."],
+            ["Tenant health alert","A notification flagging an admin-relevant issue like an expiring certificate or a failed policy deployment."]
+          ],
+          howTo:[
+            "Review fleet health: Reports → Endpoint analytics → check the Startup performance, Application reliability, and Resource performance scores.",
+            "Build a Remediation: Devices → Scripts and remediations → Create, upload a detection script and a remediation script (PowerShell), and set the run schedule/frequency.",
+            "Target the remediation to a device group and review its per-run report showing how many devices were checked, how many needed the fix, and how many were successfully fixed.",
+            "For custom reporting, use Reports → workbooks (or Graph-based exports) to build a dashboard tracking whatever operational metric matters most to your team."
+          ],
+          advanced:`Remediations are explicitly the modern, cloud-native replacement for the old on-premises pattern of a one-shot Group Policy logon script fixing a known issue — the key structural improvement is the paired detect-then-fix design, which lets Intune report exactly how widespread a problem was and confirm the fix actually worked, rather than blindly running a fix script on every device regardless of whether it was needed.`,
+          examTrap:"1) Assuming Remediations always run the remediation script — they only run it when the paired detection script actually reports the problem is present; devices without the issue are left alone.\n2) Confusing Endpoint Analytics (fleet-wide scoring/reporting) with Remediations (active fix automation) — Analytics observes, Remediations acts.\n3) Assuming reporting workbooks are only pre-built and fixed — many are customizable against the same underlying Graph data covered in automation.\n4) Forgetting tenant health alerts cover admin-facing operational issues (certs, licensing, failed deployments) rather than end-user device health specifically.\n5) Treating Remediations as a one-time script run — they're scheduled and recurring by design, meant to catch drift continuously, not just once."
+        }}
+    ]}
+];
+
+const QUESTIONS = [
+  {lesson:'d1-l1', q:"A company is fully cloud-first with no on-premises Active Directory. New laptops are provisioned via Autopilot. What join type will these devices have by default?", opts:["Entra registered","Entra joined","Hybrid Entra joined","Domain joined only"], a:1, why:"With no on-prem AD and a modern Autopilot deployment, Entra joined is the default, recommended cloud-only identity state."},
+  {lesson:'d1-l1', q:"An employee wants to check work email on their personal iPhone, which the company will never fully manage. What's this device's identity state called?", opts:["Hybrid Entra joined","Entra joined","Entra registered","Unmanaged"], a:2, why:"Entra registered is the lightweight state used for personal/BYOD devices, typically paired with MAM-WE rather than full management."},
+  {lesson:'d1-l1', q:"A hybrid Autopilot deployment fails during setup for a remote employee with no VPN connection. What's the most likely cause?", opts:["The device lacks TPM 2.0","No line-of-sight to a domain controller during OOBE","The Entra join license is missing","The device wasn't purchased through Apple Business Manager"], a:1, why:"Hybrid Entra join requires reaching an on-premises domain controller during setup; without VPN/on-site connectivity this step fails."},
+  {lesson:'d1-l2', q:"A retailer wants a locked-down Android tablet used only as a self-checkout kiosk, owned entirely by the company. Which Android Enterprise mode fits?", opts:["Work profile","Fully managed","Corporate-owned dedicated device","Entra registered"], a:2, why:"Corporate-owned dedicated device mode is built for single-purpose, company-owned kiosk-style devices."},
+  {lesson:'d1-l2', q:"An employee enrolls their personal Android phone into work using the Company Portal and chooses to keep personal apps separate. What did they just set up?", opts:["Fully managed enrollment","Work profile","Corporate-owned dedicated","Apple Business Manager supervision"], a:1, why:"Work profile creates a separate, IT-managed partition on a personal device without touching personal apps/data."},
+  {lesson:'d1-l3', q:"A compliance policy marks a device 'noncompliant.' On its own, what does this actually do?", opts:["Immediately blocks the device from all company resources","Nothing by itself — it's a status label used by other features like Conditional Access","Wipes the device automatically","Forces an immediate password reset"], a:1, why:"Compliance policies only evaluate and label device state; Conditional Access is what actually enforces access decisions using that status."},
+  {lesson:'d1-l3', q:"Where do you actually build a Conditional Access policy?", opts:["Intune admin center → Devices","Entra admin center → Protection → Conditional Access","Intune admin center → Apps","Microsoft Defender portal"], a:1, why:"Conditional Access is an Entra ID feature, not an Intune device feature, even though it commonly reads Intune compliance status as a signal."},
+  {lesson:'d1-l3', q:"A compliance policy sets 'mark noncompliant after 3 days.' What does this control?", opts:["How long Conditional Access reports stay in Report-only mode","A grace period before a device flips from a grace state to formally noncompliant","How often the device syncs with Intune","The BitLocker recovery key rotation schedule"], a:1, why:"Actions for noncompliance run on a day-based schedule from when the issue was first detected, giving a grace window before formal noncompliance status kicks in."},
+  {lesson:'d2-l1', q:"A company wants shared lobby kiosk devices with zero user sign-in during setup. Which Autopilot mode fits?", opts:["User-driven","Self-deploying","Pre-provisioning (white glove)","Autopilot for existing devices"], a:1, why:"Self-deploying requires no human sign-in and uses TPM 2.0 attestation instead, ideal for shared/kiosk devices."},
+  {lesson:'d2-l1', q:"IT wants to pre-stage most of a laptop's setup at a depot, then have the end user only complete a short final step remotely. Which mode is this?", opts:["Self-deploying","User-driven","Pre-provisioning (white glove)","Autopilot for existing devices"], a:2, why:"Pre-provisioning splits setup into a heavy IT phase and a short final user-driven phase."},
+  {lesson:'d2-l1', q:"A device fails to complete self-deploying Autopilot with a TPM attestation error. What's the likely root cause?", opts:["Wrong deployment profile assigned","The device lacks TPM 2.0 or attestation isn't enabled","The user typed the wrong password","The device isn't on Wi-Fi"], a:1, why:"Self-deploying mode explicitly requires TPM 2.0 hardware attestation since there's no human sign-in to verify device ownership."},
+  {lesson:'d2-l2', q:"Which configuration profile type is Microsoft's current preferred default for most new profiles?", opts:["Templates","Settings Catalog","Custom OMA-URI only","Group Policy"], a:1, why:"Settings Catalog is the modern, comprehensive, and now-preferred approach, though Templates remain valid for specific curated scenarios."},
+  {lesson:'d2-l2', q:"Two assigned configuration profiles set the same setting to conflicting values on one device. What happens?", opts:["Intune picks a value at random","The device reports a conflict status rather than silently resolving it","The newest profile always silently wins","The device is automatically retired"], a:1, why:"Intune surfaces conflicts explicitly on the device's status rather than silently choosing a winner, and this is the first place to check when troubleshooting."},
+  {lesson:'d2-l3', q:"A company wants a consistent per-user cloud desktop for seasonal contractors without shipping physical laptops. What should they use?", opts:["Azure Virtual Desktop","Windows 365 Cloud PC","Windows Autopatch","App Control for Business"], a:1, why:"Windows 365 provides a dedicated, per-user cloud PC — well suited to contractors needing a consistent desktop without physical hardware."},
+  {lesson:'d2-l3', q:"What is a hard prerequisite for enrolling a device into Windows Autopatch?", opts:["It must be Entra registered only","It must already be Entra or hybrid joined and under Intune MDM authority","It must run Windows 365","It must have App Control for Business enabled"], a:1, why:"Autopatch requires devices already be Entra/hybrid joined, on a supported edition, and under Intune MDM authority — it doesn't perform enrollment itself."},
+  {lesson:'d2-l4', q:"An employee is leaving and used their own personal phone for work email. Which remote action should you use to remove company data?", opts:["Wipe","Retire","Restart","Remote lock"], a:1, why:"Retire removes only company data/management, leaving personal data intact — the correct BYOD offboarding action, unlike destructive Wipe."},
+  {lesson:'d2-l4', q:"What is KQL device query used for in Intune?", opts:["Pushing configuration changes to devices in bulk","Read-only querying/reporting across the device fleet","Encrypting devices remotely","Approving app installs"], a:1, why:"KQL device queries are for reporting/identification only — any actual fix still requires a separate policy or remote action."},
+  {lesson:'d3-l1', q:"What does 'recovery key escrow to Entra ID' allow?", opts:["Remote retrieval of a BitLocker recovery key without physical device access","Automatic BitLocker encryption strength upgrades","Bypassing TPM requirements entirely","Skipping the pre-boot PIN"], a:0, why:"Escrow stores the recovery key centrally in Entra ID so IT (or the employee via self-service) can retrieve it without ever touching the physical device."},
+  {lesson:'d3-l1', q:"Which BitLocker authentication mode requires no user interaction at every boot?", opts:["TPM + startup PIN","TPM only","Password-only","USB startup key"], a:1, why:"TPM-only mode is silent, requiring no user action, which is why it's the most common choice for good user experience."},
+  {lesson:'d3-l2', q:"What is the recommended rollout pattern for a new Attack Surface Reduction rule?", opts:["Enforce Block mode immediately for maximum protection","Deploy in Audit mode first, review impact, then switch to Block","Only apply to already-compliant devices","Apply only via Group Policy, never Intune"], a:1, why:"Audit-first rollout catches false positives against legitimate business processes before enforcement, avoiding the classic 'ASR broke a business workflow' incident."},
+  {lesson:'d3-l2', q:"What does 'onboarding' a device to Microsoft Defender for Endpoint actually do?", opts:["Only installs basic antivirus signatures","Connects the device to the broader detection, investigation, and response platform","Applies a compliance policy","Encrypts the device's disk"], a:1, why:"Onboarding connects the device to Defender for Endpoint's full detection/response capabilities, not merely turning on antivirus."},
+  {lesson:'d3-l3', q:"A zero-day vulnerability needs an urgent Windows patch pushed immediately, bypassing normal deferral schedules. What feature handles this?", opts:["Update rings alone","Expedited quality updates","Hotpatch","App Control for Business"], a:1, why:"Expedited updates exist specifically to push an urgent patch ahead of the normal staged deferral schedule."},
+  {lesson:'d4-l1', q:"A Win32 app's detection rule is based only on 'file exists,' with no version or date check. What's the risk?", opts:["The app will never install","A stray leftover file from a failed install could falsely report the app as successfully installed","The app will always uninstall itself","Detection rules don't apply to Win32 apps"], a:1, why:"A loose file-exists-only detection rule can be fooled by leftover files from a partial or failed install, a top real-world Intune support issue."},
+  {lesson:'d4-l1', q:"App A must be installed before App B can be deployed. What Win32 app feature enforces this?", opts:["Supersedence","Requirements","Dependencies","Detection rules"], a:2, why:"Dependencies define prerequisite relationships between apps — App A must be present before App B installs."},
+  {lesson:'d4-l1', q:"You're deploying version 2 of an app and want the old version 1 automatically removed. What feature handles this?", opts:["Dependencies","Supersedence","Requirements","Conditional Launch"], a:1, why:"Supersedence defines version-replacement relationships, automatically uninstalling the older version when the new one deploys."},
+  {lesson:'d4-l2', q:"An employee needs Outlook access on a personal phone that will never be enrolled in Intune. What's the right approach?", opts:["Full device enrollment with a compliance policy","App protection policy (MAM-WE)","Windows Autopatch","BitLocker"], a:1, why:"MAM-WE explicitly protects corporate data inside managed apps without requiring device enrollment — the intended answer whenever enrollment is off the table."},
+  {lesson:'d4-l2', q:"What does Conditional Launch control in an app protection policy?", opts:["Which update channel Microsoft 365 Apps uses","Automatic responses like wiping app data after too many failed PIN attempts","Which OMA-URI settings apply","Whether a device is hybrid or Entra joined"], a:1, why:"Conditional Launch defines trigger-based responses (wipe, block) based on conditions like failed PIN attempts or minimum OS version."},
+  {lesson:'d4-l3', q:"A large, stable fleet wants predictable, once-a-month Microsoft 365 Apps updates. Which channel fits?", opts:["Current Channel","Monthly Enterprise Channel","Beta Channel","Semi-Annual Enterprise Channel (legacy)"], a:1, why:"Monthly Enterprise Channel offers the predictable, once-monthly cadence typically recommended for large stable business fleets."},
+  {lesson:'d5-l1', q:"What is Microsoft Graph's relationship to the Intune admin center?", opts:["A completely separate, unrelated automation tool","The underlying API the entire admin center is built on top of","A security scanning tool only", "A billing and licensing portal"], a:1, why:"Microsoft Graph is the foundation the whole admin center sits on; any admin-center action can also be automated by calling Graph directly."},
+  {lesson:'d5-l1', q:"What is a Security Copilot agent's typical role inside Intune workflows?", opts:["Automatically deleting devices with no review","Investigating issues and recommending (often with approval needed) a fix","Replacing Conditional Access entirely","Only generating marketing reports"], a:1, why:"Security Copilot agents typically investigate and summarize root causes, surfacing a recommended fix for admin review rather than acting fully unsupervised."},
+  {lesson:'d5-l2', q:"A Remediation's detection script does not find the known issue on a device. What happens?", opts:["The remediation script still runs anyway","Nothing — the remediation script only runs if the detection script reports the problem is present","The device is automatically retired","The device fails compliance"], a:1, why:"Remediations only take fix action when the paired detection script actually finds the problem, leaving unaffected devices untouched."},
+  {lesson:'d5-l2', q:"Which feature scores fleet-wide startup performance and application reliability trends?", opts:["Remediations","Endpoint Analytics","Security Copilot","Windows Autopatch"], a:1, why:"Endpoint Analytics is the reporting feature scoring startup performance, app reliability, and overall device health across the fleet."}
+];
+
+const COMPARISON_TABLES = [
+  { title:"Compliance Policy vs. Conditional Access", columns:["Aspect","Compliance Policy (Intune)","Conditional Access (Entra ID)"],
+    rows:[
+      ["What it does","Evaluates device state, labels compliant/not","Grants, blocks, or challenges access using signals"],
+      ["Where it lives","Intune admin center","Entra admin center"],
+      ["Can it block access alone?","No","Yes"],
+      ["Signal used","Device health checklist","Compliance status + location + risk + more"]
+    ]},
+  { title:"Windows Autopilot Deployment Modes", columns:["Mode","User interaction","Typical use case","Key requirement"],
+    rows:[
+      ["User-driven","User signs in themselves","Standard employee laptop","Entra or hybrid join license"],
+      ["Self-deploying","None at all","Shared kiosk / signage","TPM 2.0 attestation, Entra join only"],
+      ["Pre-provisioning (white glove)","Short final step only","Fast handoff of pre-staged devices","IT/depot does first phase"],
+      ["For existing devices","Varies (re-image)","Retiring legacy domain-joined PCs","Requires ConfigMgr task sequence"]
+    ]},
+  { title:"Settings Catalog vs. Templates", columns:["Aspect","Settings Catalog","Templates"],
+    rows:[
+      ["Scope","Entire available setting list, mix-and-match","Curated bundle for a specific purpose"],
+      ["Recommended for new profiles?","Yes, Microsoft's current default","Still valid, narrower"],
+      ["Best for","Custom or unusual combinations","Well-known standard job (e.g. Endpoint protection)"]
+    ]},
+  { title:"MAM-WE vs. Full Device Enrollment (MDM)", columns:["Aspect","MAM-WE (App Protection)","Full Enrollment (MDM)"],
+    rows:[
+      ["Device ownership assumption","Personal (BYOD)","Company-owned or fully controlled"],
+      ["What's protected","Data inside specific managed apps","The entire device"],
+      ["Wipe behavior","App-level selective wipe only","Can be full factory wipe"],
+      ["Enrollment required?","No","Yes"]
+    ]},
+  { title:"Windows Autopatch vs. Manual Windows Update for Business", columns:["Aspect","Windows Autopatch","Manual WUfB"],
+    rows:[
+      ["Who manages rollout pacing","Microsoft (Test/First/Fast/Broad rings)","The admin, manually"],
+      ["Effort required","Lower — mostly hands-off once enrolled","Higher — admin configures every ring/deferral"],
+      ["Prerequisite","Entra/hybrid joined, supported edition, Intune MDM authority","Just Intune-managed"]
+    ]}
+];
+
+const LABS = {
+  d1: { title:"Domain 1 Hands-On Checklist: Prepare Infrastructure", steps:[
+    "Run dsregcmd /status on a test Windows device and identify its join type from the output.",
+    "In the Entra admin center, browse Identity → Devices → All devices and note the Join Type column for a few devices.",
+    "Build one compliance policy (any platform) with at least two rules and a noncompliance action schedule.",
+    "Build one Conditional Access policy in Report-only mode requiring a compliant device, and review a few days of sign-in logs against it."
+  ]},
+  d2: { title:"Domain 2 Hands-On Checklist: Manage and Maintain Devices", steps:[
+    "Run Get-WindowsAutopilotInfo (or review sample output) to understand what a hardware hash looks like.",
+    "Create an Autopilot deployment profile and note which settings differ between user-driven and self-deploying.",
+    "Build a Settings Catalog configuration profile with at least three settings from different categories.",
+    "Review the Windows 365 admin portal (or documentation) for how a provisioning policy is structured."
+  ]},
+  d3: { title:"Domain 3 Hands-On Checklist: Protect Devices", steps:[
+    "Build a disk encryption policy and compare the TPM-only vs. TPM+PIN options side by side.",
+    "Create an ASR rules policy with every rule set to Audit mode, and locate where audit results would appear in the Defender portal.",
+    "Build an update ring policy and set a pilot deferral schedule vs. a broader rollout schedule.",
+    "Apply a security baseline template and review which settings it pre-fills compared to a blank configuration profile."
+  ]},
+  d4: { title:"Domain 4 Hands-On Checklist: Manage and Secure Applications", steps:[
+    "Walk through packaging any small free installer into .intunewin format conceptually (or with a trial tool) and identify what detection rule you'd choose.",
+    "Build an app protection policy for Outlook with at least one Data protection setting and one Conditional Launch rule.",
+    "Compare a Microsoft 365 Apps deployment's channel options (Monthly Enterprise vs. Current) and note the tradeoffs.",
+    "Sketch a Dependency and a Supersedence relationship between two hypothetical apps."
+  ]},
+  d5: { title:"Domain 5 Hands-On Checklist: Optimize Endpoint Operations", steps:[
+    "Review (or simulate) a Get-MgDeviceManagementManagedDevice Graph PowerShell query and identify what data it would return.",
+    "Look through Endpoint Analytics' Startup performance and Application reliability score categories.",
+    "Design a Remediation pair (detection script idea + remediation script idea) for a common IT annoyance you already know about.",
+    "Note three things you'd want a Security Copilot agent to investigate automatically in a real fleet."
+  ]}
+};
+
+const CASE_STUDIES = [
+  { id:'cs1', domain:'d1', scenario:"Contoso is migrating away from on-premises Active Directory. New employee laptops are provisioned via Autopilot with no domain controller involved. A separate group of existing desktop PCs remain domain-joined during the transition and are being incrementally synced to Entra ID. Contoso wants noncompliant devices blocked from Exchange Online access, evaluated via a device health checklist first.",
+    questions:[
+      {q:"What join type do the new Autopilot laptops have?", opts:["Hybrid Entra joined","Entra joined","Entra registered","Domain joined only"], a:1, why:"No domain controller involved plus Autopilot provisioning means straightforward Entra join."},
+      {q:"What join type do the existing desktop PCs have during the transition?", opts:["Entra registered","Hybrid Entra joined","Entra joined","Unmanaged"], a:1, why:"Domain-joined devices being synced to Entra ID via Entra Connect Sync are hybrid Entra joined."},
+      {q:"What two features together achieve 'evaluate health, then block noncompliant devices from Exchange'?", opts:["A compliance policy alone","A Conditional Access policy alone","A compliance policy plus a Conditional Access policy requiring compliant device","An app protection policy alone"], a:2, why:"Compliance policy evaluates/labels; Conditional Access is what actually enforces the access block using that label as a signal."}
+    ]},
+  { id:'cs2', domain:'d2', scenario:"Fabrikam is opening a new warehouse with 40 shared Android tablets used only for inventory scanning (no individual owner) and 15 standard Windows laptops for new office hires shipped directly from the OEM. Fabrikam also wants all devices to receive Windows security patches without a large team manually managing update schedules.",
+    questions:[
+      {q:"Which Android Enterprise mode fits the 40 shared scanning tablets?", opts:["Work profile","Corporate-owned dedicated device","Fully managed with individual ownership","Entra registered"], a:1, why:"Shared, single-purpose, company-owned devices with no individual owner fit the dedicated device mode."},
+      {q:"Which Autopilot mode fits the 15 new laptops shipped directly from the OEM to new hires?", opts:["Self-deploying","User-driven","Pre-provisioning","Autopilot for existing devices"], a:1, why:"Standard laptops going to individual new hires who sign in themselves is the classic user-driven scenario."},
+      {q:"Which service best reduces manual Windows update scheduling effort for the whole fleet?", opts:["Windows 365","Windows Autopatch","App Control for Business","Endpoint Privilege Management"], a:1, why:"Windows Autopatch is specifically designed to take manual update-scheduling burden off the admin team via managed rings."}
+    ]}
+];
+
+/* ============================= APP STATE ============================= */
+
+let STATE = {
+  progress: {},       // lessonId -> {done, confidence, notes}
+  srs: {},            // lessonId -> {interval, due, ease}
+  quizHistory: {},    // domainId -> {attempts, correct}
+  minutesPerDay: 30,
+  view: 'dashboard'
+};
+
+const STORAGE_KEY = 'intune_coach_state_v1';
+let USE_STORAGE_API = (typeof window!== 'undefined' && window.storage && typeof window.storage.get === 'function');
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function addDays(d,n){ const dt=new Date(d); dt.setDate(dt.getDate()+n); return dt.toISOString().slice(0,10); }
+
+async function loadState(){
+  try{
+    if(USE_STORAGE_API){
+      const r = await window.storage.get('state', false);
+      if(r && r.value) STATE = JSON.parse(r.value);
+    } else {
+      const raw = null; // no localStorage per policy; session-only fallback
+    }
+  }catch(e){ /* fresh state, that's fine */ }
+  ensureDefaults();
+}
+async function saveState(){
+  try{
+    if(USE_STORAGE_API){
+      await window.storage.set('state', JSON.stringify(STATE), false);
+    }
+  }catch(e){ console.error('save failed', e); }
+}
+function ensureDefaults(){
+  CURRICULUM.forEach(d=>d.lessons.forEach(l=>{
+    if(!STATE.progress[l.id]) STATE.progress[l.id] = {done:false, confidence:null, notes:''};
+    if(!STATE.srs[l.id]) STATE.srs[l.id] = {interval:1, due: todayStr(), ease:2.3};
+  }));
+  CURRICULUM.forEach(d=>{ if(!STATE.quizHistory[d.id]) STATE.quizHistory[d.id]={attempts:0, correct:0}; });
+}
+
+/* ============================= RENDER HELPERS ============================= */
+
+function para(text){
+  return text.split('\n\n').map(p=>`<p>${escapeHtml(p)}</p>`).join('');
+}
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function allLessons(){ return CURRICULUM.flatMap(d=>d.lessons.map(l=>({...l, domain:d}))); }
+function lessonById(id){ return allLessons().find(l=>l.id===id); }
+function domainOf(lessonId){ return CURRICULUM.find(d=>d.lessons.some(l=>l.id===lessonId)); }
+
+function overallProgress(){
+  const all = allLessons();
+  const done = all.filter(l=>STATE.progress[l.id]?.done).length;
+  return {done, total: all.length, pct: Math.round(100*done/all.length)};
+}
+function domainProgress(d){
+  const done = d.lessons.filter(l=>STATE.progress[l.id]?.done).length;
+  return {done, total:d.lessons.length, pct: Math.round(100*done/d.lessons.length)};
+}
+
+/* ============================= VIEWS ============================= */
+
+function renderNav(){
+  const nav = document.getElementById('topnav');
+  const items = [
+    ['dashboard','Dashboard'],['curriculum','Curriculum'],['quiz','Daily Quiz'],
+    ['flashcards','Flashcards'],['mock','Mock Exam'],['cram','Cram Sheet'],['search','Search']
+  ];
+  nav.innerHTML = items.map(([id,label])=>`<button data-view="${id}" class="${STATE.view===id?'active':''}">${label}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ STATE.view=b.dataset.view; render(); });
+}
+
+function render(){
+  renderNav();
+  const app = document.getElementById('app');
+  if(STATE.view==='dashboard') app.innerHTML = viewDashboard();
+  else if(STATE.view==='curriculum') app.innerHTML = viewCurriculum();
+  else if(STATE.view==='quiz') { app.innerHTML=''; renderQuiz(app); }
+  else if(STATE.view==='flashcards') { app.innerHTML=''; renderFlashcards(app); }
+  else if(STATE.view==='mock') { app.innerHTML=''; renderMock(app); }
+  else if(STATE.view==='cram') app.innerHTML = viewCram();
+  else if(STATE.view==='search') { app.innerHTML=''; renderSearch(app); }
+  wireCommon();
+}
+
+function viewDashboard(){
+  const p = overallProgress();
+  const dueSoon = allLessons().filter(l=>STATE.srs[l.id] && STATE.srs[l.id].due <= todayStr()).length;
+  return `
+  <div class="card">
+    <h2>Welcome back</h2>
+    <p class="sub">${p.done} of ${p.total} lessons complete (${p.pct}%). ${dueSoon} lesson(s) due for review today.</p>
+    <div class="progress-bar"><div class="progress-fill" style="width:${p.pct}%"></div></div>
+  </div>
+  <div class="grid grid-3">
+    ${CURRICULUM.map(d=>{
+      const dp = domainProgress(d);
+      return `<div class="card">
+        <div class="domain-badge" style="background:${d.color};color:#04101f">${d.weight}</div>
+        <h3 style="margin-top:10px;color:${d.color}">${d.name}</h3>
+        <div class="progress-bar"><div class="progress-fill" style="width:${dp.pct}%;background:${d.color}"></div></div>
+        <p class="sub">${dp.done}/${dp.total} lessons</p>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card">
+    <h3>Exam Facts</h3>
+    <p><strong>${EXAM_META.name}</strong> — ${EXAM_META.credential}</p>
+    <p class="sub">Passing score: ${EXAM_META.passScore} · Items: ${EXAM_META.items} · Time: ${EXAM_META.time} · Fee: ${EXAM_META.fee}</p>
+    <p class="sub">${EXAM_META.outline}. Retake policy: ${EXAM_META.retake}.</p>
+  </div>
+  <div class="card">
+    <h3>Pacing (minutes per day)</h3>
+    <input type="text" id="mpd" value="${STATE.minutesPerDay}" style="max-width:100px;display:inline-block;">
+    <button class="btn secondary" id="savempd">Save</button>
+    <p class="sub" style="margin-top:8px;">No fixed exam date set — steady, self-paced study. The Daily Quiz session length scales with this number.</p>
+  </div>
+  <div class="card">
+    <h3>Honest note on "can this app alone get me the certification?"</h3>
+    <p>This app can carry the knowledge half fully — concepts, terminology, exact figures, exam traps. It cannot substitute for the hands-on half: MD-102 includes case studies and performance-based items that reward real muscle memory in an actual Intune tenant. If you work through the hands-on checklists in each domain's Lab in a free Microsoft 365 Developer tenant or Intune trial rather than only reading them, passing in a few months is realistic. If you only read this app, it isn't — and no amount of extra content in here changes that.</p>
+  </div>`;
+}
+
+function viewCurriculum(){
+  return CURRICULUM.map(d=>{
+    const dp = domainProgress(d);
+    return `<div class="card">
+      <div class="domain-header" style="background:rgba(255,255,255,0.03);border-left:4px solid ${d.color}">
+        <div><strong style="color:${d.color}">${d.name}</strong> <span class="sub">(${d.code})</span></div>
+        <div class="domain-badge" style="background:${d.color};color:#04101f">${d.weight}</div>
+      </div>
+      <div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${dp.pct}%;background:${d.color}"></div></div>
+      ${d.lessons.map(l=>{
+        const done = STATE.progress[l.id]?.done;
+        return `<div class="lesson-row ${done?'done':''}" data-open-lesson="${l.id}">
+          <div style="display:flex;align-items:center;"><span class="check ${done?'on':''}">${done?'✓':''}</span> ${l.name}</div>
+          <span class="sub">open →</span>
+        </div>`;
+      }).join('')}
+      <details style="margin-top:10px;">
+        <summary class="sub" style="cursor:pointer;">Hands-on Lab checklist</summary>
+        <ul class="steps">${LABS[d.id].steps.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
+        <p class="sub">Text-based checklist only — these can't be auto-verified from inside the app; actually perform them in a real tenant for the hands-on half to count.</p>
+      </details>
+    </div>`;
+  }).join('') + comparisonTablesHtml();
+}
+
+function comparisonTablesHtml(){
+  return `<div class="card"><h3>Comparison Tables (commonly confused concepts)</h3>
+  ${COMPARISON_TABLES.map(t=>`
+    <h4 style="margin-bottom:4px;">${t.title}</h4>
+    <table><thead><tr>${t.columns.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  `).join('')}</div>`;
+}
+
+function lessonModalHtml(l){
+  const d = domainOf(l.id);
+  const prog = STATE.progress[l.id];
+  return `<div class="modal-bg" id="lessonModalBg"><div class="modal">
+    <button class="close" id="closeLessonModal">×</button>
+    <div class="domain-badge" style="background:${d.color};color:#04101f">${d.name}</div>
+    <h2>${l.name}</h2>
+    <h3>Simple explanation</h3>${para(l.detail.simple)}
+    <h3>Analogy</h3><p>${escapeHtml(l.detail.analogy)}</p>
+    <h3>Key terms</h3>
+    ${l.detail.terms.map(([n,def])=>`<div class="term-row"><div class="term-name">${escapeHtml(n)}</div><div>${escapeHtml(def)}</div></div>`).join('')}
+    <h3>How to actually do it (click-by-click)</h3>
+    <ol class="steps">${l.detail.howTo.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ol>
+    ${l.detail.cli ? `<h3>Example command</h3><pre style="background:var(--panel2);padding:12px;border-radius:8px;overflow:auto;">${escapeHtml(l.detail.cli)}</pre>`:''}
+    <h3>Advanced / exact facts</h3>${para(l.detail.advanced)}
+    <h3>Exam traps</h3>
+    ${l.detail.examTrap.split(/\n(?=\d\))/).map(t=>`<div class="trap">${escapeHtml(t)}</div>`).join('')}
+    <h3>Your notes</h3>
+    <textarea id="lessonNotes">${escapeHtml(prog.notes||'')}</textarea>
+    <h3>Confidence</h3>
+    <div class="rating">
+      <button class="shaky" data-conf="shaky">Shaky</button>
+      <button class="ok" data-conf="ok">OK</button>
+      <button class="confident" data-conf="confident">Confident</button>
+    </div>
+    <div style="margin-top:16px;">
+      <label><input type="checkbox" id="lessonDoneBox" ${prog.done?'checked':''}> Mark lesson as done</label>
+    </div>
+    <div style="margin-top:14px;"><button class="btn" id="saveLessonBtn">Save</button></div>
+  </div></div>`;
+}
+
+function openLesson(id){
+  const l = lessonById(id);
+  document.body.insertAdjacentHTML('beforeend', lessonModalHtml(l));
+  document.getElementById('closeLessonModal').onclick=()=>document.getElementById('lessonModalBg').remove();
+  document.getElementById('lessonModalBg').addEventListener('click',(e)=>{ if(e.target.id==='lessonModalBg') e.target.remove(); });
+  let chosenConf = STATE.progress[id].confidence;
+  document.querySelectorAll('.rating button').forEach(b=>{
+    if(b.dataset.conf===chosenConf) b.style.outline='2px solid #fff';
+    b.onclick=()=>{ chosenConf=b.dataset.conf; document.querySelectorAll('.rating button').forEach(x=>x.style.outline=''); b.style.outline='2px solid #fff'; };
+  });
+  document.getElementById('saveLessonBtn').onclick=async ()=>{
+    STATE.progress[id].notes = document.getElementById('lessonNotes').value;
+    STATE.progress[id].done = document.getElementById('lessonDoneBox').checked;
+    STATE.progress[id].confidence = chosenConf;
+    // adjust SRS: shaky caps growth
+    const srs = STATE.srs[id];
+    if(chosenConf==='shaky'){ srs.interval = 1; srs.due = todayStr(); }
+    else if(chosenConf==='ok'){ srs.interval = Math.max(2, Math.round(srs.interval*1.3)); srs.due = addDays(todayStr(), srs.interval); }
+    else if(chosenConf==='confident'){ srs.interval = Math.round(srs.interval*2); srs.due = addDays(todayStr(), srs.interval); }
+    await saveState();
+    document.getElementById('lessonModalBg').remove();
+    render();
+  };
+}
+
+function viewCram(){
+  return `<div class="card"><h2>Cram Sheet — Final Revision Only</h2>
+  <p class="sub">This is for final-day revision, not first-time learning. It aggregates every exam trap and comparison table across all five domains.</p>
+  <p><strong>Passing score:</strong> ${EXAM_META.passScore} · <strong>Time limit:</strong> ${EXAM_META.time} · <strong>Retake policy:</strong> ${EXAM_META.retake}</p>
+  </div>
+  ${CURRICULUM.map(d=>`<div class="card"><h3 style="color:${d.color}">${d.name} (${d.weight})</h3>
+    ${d.lessons.map(l=>`<p><strong>${escapeHtml(l.name)}:</strong></p>${l.detail.examTrap.split(/\n(?=\d\))/).map(t=>`<div class="trap">${escapeHtml(t)}</div>`).join('')}`).join('')}
+  </div>`).join('')}
+  ${comparisonTablesHtml()}`;
+}
+
+/* ---- Quiz ---- */
+function pickQuizQuestions(n){
+  const pool = [...QUESTIONS];
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  return pool.slice(0, Math.min(n, pool.length));
+}
+function renderQuiz(app){
+  const n = Math.max(3, Math.round(STATE.minutesPerDay/3));
+  const qs = pickQuizQuestions(n);
+  let idx=0, correct=0;
+  function drawQ(){
+    if(idx>=qs.length){
+      app.innerHTML = `<div class="card"><h2>Session complete</h2><p>${correct} / ${qs.length} correct.</p>
+      <button class="btn" id="restartQuiz">New session</button></div>`;
+      document.getElementById('restartQuiz').onclick=()=>renderQuiz(app);
+      return;
+    }
+    const q = qs[idx];
+    const d = domainOf(q.lesson);
+    app.innerHTML = `<div class="card">
+      <p class="sub">Question ${idx+1} of ${qs.length} — ${d.name}</p>
+      <h3 style="color:${d.color};text-transform:none;font-size:16px;">${escapeHtml(q.q)}</h3>
+      <div id="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}</div>
+      <div id="explain" style="display:none;margin-top:12px;" class="card"></div>
+      <div style="margin-top:14px;"><button class="btn secondary" id="nextQ" style="display:none;">Next</button></div>
+    </div>`;
+    document.querySelectorAll('#opts .opt').forEach(btn=>{
+      btn.onclick=()=>{
+        const i = parseInt(btn.dataset.i);
+        document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=null);
+        document.querySelectorAll('#opts .opt')[q.a].classList.add('correct');
+        if(i!==q.a) btn.classList.add('wrong'); else correct++;
+        const hist = STATE.quizHistory[d.id]; hist.attempts++; if(i===q.a) hist.correct++;
+        const box = document.getElementById('explain');
+        box.style.display='block'; box.innerHTML = `<p><strong>${i===q.a?'Correct.':'Not quite.'}</strong> ${escapeHtml(q.why)}</p>`;
+        document.getElementById('nextQ').style.display='inline-block';
+        saveState();
+      };
+    });
+    document.getElementById('nextQ').onclick=()=>{ idx++; drawQ(); };
+  }
+  drawQ();
+}
+
+/* ---- Flashcards ---- */
+function renderFlashcards(app){
+  const terms = allLessons().flatMap(l=>l.detail.terms.map(t=>({term:t[0], def:t[1], lesson:l.name})));
+  let order = [...terms.keys()];
+  for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  let pos=0, showingDef=false;
+  function draw(){
+    if(pos>=order.length){ app.innerHTML = `<div class="card"><h2>Deck finished</h2><button class="btn" id="reshuffle">Shuffle again</button></div>`;
+      document.getElementById('reshuffle').onclick=()=>renderFlashcards(app); return; }
+    const card = terms[order[pos]];
+    app.innerHTML = `<div class="card"><p class="sub">Card ${pos+1} of ${order.length} — ${escapeHtml(card.lesson)}</p>
+      <div class="flash" id="flashCard">${showingDef? escapeHtml(card.def) : escapeHtml(card.term)}</div>
+      <p class="sub" style="text-align:center;margin-top:10px;">Click the card to flip.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+        <button class="btn secondary" id="prevCard">Back</button>
+        <button class="btn" id="nextCard">Next</button>
+      </div></div>`;
+    document.getElementById('flashCard').onclick=()=>{ showingDef=!showingDef; draw(); };
+    document.getElementById('nextCard').onclick=()=>{ pos++; showingDef=false; draw(); };
+    document.getElementById('prevCard').onclick=()=>{ pos=Math.max(0,pos-1); showingDef=false; draw(); };
+  }
+  draw();
+}
+
+/* ---- Mock exam ---- */
+function renderMock(app){
+  app.innerHTML = `<div class="card"><h2>Full Mock Exam</h2>
+    <p class="sub">Draws standalone questions weighted by domain percentage, plus case-study clusters. Any score shown is a rough estimate on a small question pool, not an official scaled score — treat the qualitative readiness band as the more meaningful signal.</p>
+    <button class="btn" id="startMock">Start mock exam</button></div>`;
+  document.getElementById('startMock').onclick=()=>runMock(app);
+}
+function runMock(app){
+  // weight standalone questions roughly by domain weight
+  const weights = {d1:0.22, d2:0.28, d3:0.18, d4:0.18, d5:0.14};
+  let pool = [];
+  Object.keys(weights).forEach(dom=>{
+    const qs = QUESTIONS.filter(q=>domainOf(q.lesson).id===dom);
+    pool = pool.concat(qs);
+  });
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const standalone = pool.slice(0, 16);
+  const items = [];
+  standalone.forEach(q=>items.push({type:'standalone', q}));
+  CASE_STUDIES.forEach(cs=>{ cs.questions.forEach(q=>items.push({type:'case', scenario:cs.scenario, q})); });
+  let idx=0; const results=[];
+  function draw(){
+    if(idx>=items.length){
+      const perDomain = {};
+      results.forEach(r=>{ const dom = r.domain; perDomain[dom]=perDomain[dom]||{c:0,t:0}; perDomain[dom].t++; if(r.correct) perDomain[dom].c++; });
+      const totalCorrect = results.filter(r=>r.correct).length;
+      const pct = Math.round(100*totalCorrect/results.length);
+      let band = 'Not yet ready';
+      if(pct>=80) band='Likely ready'; else if(pct>=60) band='Borderline';
+      app.innerHTML = `<div class="card"><h2>Mock Exam Results</h2>
+        <p>${totalCorrect} / ${results.length} correct (${pct}%). Readiness band: <strong>${band}</strong></p>
+        <p class="sub">This is a small pool estimate, not the real 700/1000 scale — use it to spot weak domains, not as a guaranteed predictor.</p>
+        ${Object.keys(perDomain).map(dom=>{
+          const d = CURRICULUM.find(x=>x.id===dom);
+          const pd = perDomain[dom];
+          return `<p style="color:${d.color}">${d.name}: ${pd.c}/${pd.t}</p>`;
+        }).join('')}
+        <button class="btn" id="retryMock">New mock exam</button>
+      </div>`;
+      document.getElementById('retryMock').onclick=()=>renderMock(app);
+      return;
+    }
+    const item = items[idx];
+    const q = item.q;
+    const dom = domainOf(q.lesson).id;
+    app.innerHTML = `<div class="card">
+      <p class="sub">Item ${idx+1} of ${items.length}</p>
+      ${item.type==='case' ? `<div class="card" style="background:var(--panel2);"><strong>Case study:</strong><p>${escapeHtml(item.scenario)}</p></div>`:''}
+      <h3 style="text-transform:none;font-size:16px;">${escapeHtml(q.q)}</h3>
+      <div id="mopts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}</div>
+      <div id="mexplain" style="display:none;margin-top:10px;"></div>
+      <button class="btn secondary" id="mnext" style="display:none;margin-top:12px;">Next</button>
+    </div>`;
+    document.querySelectorAll('#mopts .opt').forEach(btn=>{
+      btn.onclick=()=>{
+        const i=parseInt(btn.dataset.i);
+        document.querySelectorAll('#mopts .opt').forEach(b=>b.onclick=null);
+        document.querySelectorAll('#mopts .opt')[q.a].classList.add('correct');
+        if(i!==q.a) btn.classList.add('wrong');
+        results.push({domain:dom, correct:i===q.a});
+        document.getElementById('mexplain').style.display='block';
+        document.getElementById('mexplain').innerHTML = `<p>${escapeHtml(q.why)}</p>`;
+        document.getElementById('mnext').style.display='inline-block';
+      };
+    });
+    document.getElementById('mnext').onclick=()=>{ idx++; draw(); };
+  }
+  draw();
+}
+
+/* ---- Search ---- */
+function renderSearch(app){
+  app.innerHTML = `<div class="card"><h2>Search all lesson content</h2>
+    <input type="text" id="searchBox" placeholder="e.g. detection rule, BitLocker, Autopatch..."></div>
+  <div id="searchResults"></div>`;
+  document.getElementById('searchBox').oninput=(e)=>{
+    const term = e.target.value.trim().toLowerCase();
+    const results = document.getElementById('searchResults');
+    if(term.length<2){ results.innerHTML=''; return; }
+    const hits = [];
+    allLessons().forEach(l=>{
+      const fields = [
+        ['Simple', l.detail.simple], ['Analogy', l.detail.analogy],
+        ['Advanced', l.detail.advanced], ['Exam Traps', l.detail.examTrap],
+        ['How To', l.detail.howTo.join(' | ')],
+        ['Terms', l.detail.terms.map(t=>t[0]+': '+t[1]).join(' | ')]
+      ];
+      fields.forEach(([label, text])=>{
+        const lower = text.toLowerCase();
+        const i = lower.indexOf(term);
+        if(i>-1){
+          const start = Math.max(0,i-60), end = Math.min(text.length, i+term.length+60);
+          let snippet = escapeHtml(text.slice(start,end));
+          const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+          snippet = snippet.replace(re, '<mark>$1</mark>');
+          hits.push({lesson:l, label, snippet});
+        }
+      });
+    });
+    results.innerHTML = hits.length ? hits.map(h=>`<div class="card lesson-row" data-open-lesson="${h.lesson.id}" style="display:block;">
+      <strong>${escapeHtml(h.lesson.name)}</strong> <span class="sub">(${h.label})</span>
+      <p class="sub">…${h.snippet}…</p>
+    </div>`).join('') : `<div class="card sub">No matches.</div>`;
+    wireCommon();
+  };
+}
+
+/* ---- common wiring ---- */
+function wireCommon(){
+  document.querySelectorAll('[data-open-lesson]').forEach(el=>{
+    el.onclick = ()=>openLesson(el.dataset.openLesson);
+  });
+  const mpd = document.getElementById('mpd');
+  const savempd = document.getElementById('savempd');
+  if(savempd){
+    savempd.onclick=async ()=>{
+      const v = parseInt(mpd.value)||30;
+      STATE.minutesPerDay = v;
+      await saveState();
+      render();
+    };
+  }
+}
+
+/* ============================= BOOT ============================= */
+(async function boot(){
+  await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
